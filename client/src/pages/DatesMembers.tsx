@@ -9,6 +9,7 @@ import { formatDateOnly, parseDateOnly } from '../lib/date-utils';
 import PermissionDeniedError from '../components/PermissionDeniedError';
 import { downloadTablePdf } from '../lib/pdf-export';
 
+import { fetchAllPages } from '../lib/fetch-all-pages';
 interface MemberBirthday {
   id?: number;
   name: string;
@@ -176,7 +177,7 @@ export default function DatasMembers() {
           return;
         }
 
-        const result = await fetchApi<Church[]>('/api/churches');
+        const result = await fetchAllPages<Church>(fetchApi, '/api/churches');
         const churchesList = Array.isArray(result) ? result : [];
 
         if (isFederatedScope && typeof user?.federationId === 'number') {
@@ -213,17 +214,13 @@ export default function DatasMembers() {
     setError(null);
     try {
       // Load birthdays
-      const birthdayResponse = await fetchApi<MemberBirthday[]>(
-        `/api/members/birthdays/${month}/church/${churchId}`
-      );
+      const birthdayResponse = await fetchAllPages<MemberBirthday>(fetchApi, `/api/members/birthdays/${month}/church/${churchId}`);
       const birthdaysList = Array.isArray(birthdayResponse) ? birthdayResponse : [];
       console.log('📅 DatesMembers - API birthdays response:', birthdaysList);
       setBirthdays(birthdaysList);
 
       // Load weddings
-      const weddingResponse = await fetchApi<Wedding[]>(
-        `/api/families/wedding/month/${month}`
-      );
+      const weddingResponse = await fetchAllPages<Wedding>(fetchApi, `/api/families/wedding/month/${month}`);
       const weddingsList = Array.isArray(weddingResponse) ? weddingResponse : [];
       // Filter by church
       const filteredWeddings = weddingsList.filter((w) => w.churchId === churchId);

@@ -5,6 +5,7 @@ import ICRLayout from '../components/ICRLayout';
 import { useICRApi } from '../hooks/useICRApi';
 import { formatDateOnly } from '../lib/date-utils';
 
+import { fetchAllPages } from '../lib/fetch-all-pages';
 interface MinisterInsuranceListItem {
   fullName: string | null;
   birthDate: string;
@@ -40,7 +41,7 @@ export default function MinistersInsurance() {
     setError(null);
 
     try {
-      const response = await fetchApi<MinisterInsuranceListItem[]>('/api/ministers/insured');
+      const response = await fetchAllPages<MinisterInsuranceListItem>(fetchApi, '/api/ministers/insured');
       if (requestId !== latestRequestRef.current) return;
       setData(Array.isArray(response) ? response : []);
     } catch (loadError) {

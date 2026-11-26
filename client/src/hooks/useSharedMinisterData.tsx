@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 import { Minister, useICRApi } from './useICRApi';
 
+import { fetchAllPages } from '../lib/fetch-all-pages';
 interface MinisterDataContextType {
   data: Minister[];
   isLoading: boolean;
@@ -29,7 +30,7 @@ export function MinisterDataProvider({ children }: { children: ReactNode }) {
     setError(null);
 
     try {
-      const response = await fetchApi<Minister[]>('/api/ministers?pageNumber=1&pageQuantity=100');
+      const response = await fetchAllPages<Minister>(fetchApi, '/api/ministers');
       const allMinisters = Array.isArray(response) ? response : [];
       // Filter only insured ministers
       const insuredMinisters = allMinisters.filter((minister) => {

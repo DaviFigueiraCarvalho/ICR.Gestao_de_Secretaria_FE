@@ -8,6 +8,7 @@ import PermissionDeniedError from '../components/PermissionDeniedError';
 import { downloadTablePdf } from '../lib/pdf-export';
 import { getMinisterRolePrefix } from '../lib/member-roles';
 
+import { fetchAllPages } from '../lib/fetch-all-pages';
 interface MinisterBirthday {
   id?: number;
   name: string;
@@ -83,15 +84,15 @@ export default function DatasPastores() {
       if (tab === 'all') {
         // Carregar todos os tipos
         const [birthdays, weddings] = await Promise.all([
-          fetchApi<MinisterBirthday[]>(`/api/ministers/birthdays/month/${month}`).catch(() => []),
-          fetchApi<MinisterBirthday[]>(`/api/ministers/weddings/month/${month}`).catch(() => []),
+          fetchAllPages<MinisterBirthday>(fetchApi, `/api/ministers/birthdays/month/${month}`).catch(() => []),
+          fetchAllPages<MinisterBirthday>(fetchApi, `/api/ministers/weddings/month/${month}`).catch(() => []),
         ]);
         result = [...(Array.isArray(birthdays) ? birthdays : []), ...(Array.isArray(weddings) ? weddings : [])];
       } else if (tab === 'birthday') {
-        const response = await fetchApi<MinisterBirthday[]>(`/api/ministers/birthdays/month/${month}`);
+        const response = await fetchAllPages<MinisterBirthday>(fetchApi, `/api/ministers/birthdays/month/${month}`);
         result = Array.isArray(response) ? response : [];
       } else if (tab === 'wedding') {
-        const response = await fetchApi<MinisterBirthday[]>(`/api/ministers/weddings/month/${month}`);
+        const response = await fetchAllPages<MinisterBirthday>(fetchApi, `/api/ministers/weddings/month/${month}`);
         result = Array.isArray(response) ? response : [];
       }
 

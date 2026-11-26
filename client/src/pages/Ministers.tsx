@@ -15,6 +15,7 @@ import { useMemo } from 'react';
 import { useSharedMinisterData } from '../hooks/useSharedMinisterData';
 import { formatDateOnly } from '../lib/date-utils';
 
+import { fetchAllPages } from '../lib/fetch-all-pages';
 interface MinistroForm {
   memberId: number | '';
   cpf: string;
@@ -92,10 +93,10 @@ export default function Ministros() {
     try {
       const ministersEndpoint = typeof churchId === 'number'
         ? `/api/ministers/church/${churchId}`
-        : '/api/ministers?pageNumber=1&pageQuantity=100';
+        : '/api/ministers';
       const [ministersResult, membersResult] = await Promise.allSettled([
-        fetchApi<Minister[]>(ministersEndpoint),
-        fetchApi<Member[]>('/api/members?pageNumber=1&pageQuantity=100'),
+        fetchAllPages<Minister>(fetchApi, ministersEndpoint),
+        fetchAllPages<Member>(fetchApi, '/api/members'),
       ]);
 
       if (ministersResult.status === 'rejected') {

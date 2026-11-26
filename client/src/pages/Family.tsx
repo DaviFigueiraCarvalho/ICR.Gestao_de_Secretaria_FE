@@ -12,6 +12,7 @@ import { settledValue } from '@/lib/utils';
 import { buildPaginatedListEndpoint } from '../lib/paginated-list-query';
 import { handleDatePaste, formatDateOnly, parseDateOnly } from '../lib/date-utils';
 import { DateInputWithPaste } from '../components/ui/DateInputWithPaste';
+import PhoneErrorModal from '../components/PhoneErrorModal';
 import {
   GENDER_FEMALE,
   GENDER_MALE,
@@ -22,6 +23,7 @@ import {
 } from '../lib/member-roles';
 import { toast } from 'sonner';
 
+import { fetchAllPages } from '../lib/fetch-all-pages';
 interface FamiliaForm {
   name: string;
   churchId: number | '';
@@ -112,6 +114,7 @@ export default function Familias() {
   const [selectedFamily, setSelectedFamily] = useState<Family | null>(null);
   const [familyMembers, setFamilyMembers] = useState<Member[]>([]);
   const [membersLoading, setMembersLoading] = useState(false);
+  const [phoneAlert, setPhoneAlert] = useState<{ subject: string; message: string } | null>(null);
   const [form, setForm] = useState<FamiliaForm>({ name: '', churchId: '', cellId: '', manId: '', womanId: '', weddingDate: '' });
   const [createManMember, setCreateManMember] = useState(true);
   const [createWomanMember, setCreateWomanMember] = useState(true);
@@ -270,7 +273,7 @@ export default function Familias() {
 
     console.log('🔵 [Family] Enviando ministro:', JSON.stringify(ministerBody, null, 2));
 
-    const ministersResult = await fetchApi<Minister[]>('/api/ministers?pageNumber=1&pageQuantity=100').catch(() => []);
+    const ministersResult = await fetchAllPages<Minister>(fetchApi, '/api/ministers').catch(() => []);
     const existingMinister = Array.isArray(ministersResult)
       ? ministersResult.find((minister) => minister.memberId === memberId)
       : undefined;
@@ -297,22 +300,22 @@ export default function Familias() {
       try {
         const churchesRequest = isLocalScope
           ? Promise.resolve(buildLocalChurchFallback(user?.churchId))
-          : fetchApi<Church[]>('/api/churches');
+          : fetchAllPages<Church>(fetchApi, '/api/churches');
 
         const federationsRequest = isLocalScope
           ? Promise.resolve<Federation[]>([])
-          : fetchApi<Federation[]>('/api/federations');
+          : fetchAllPages<Federation>(fetchApi, '/api/federations');
 
         const ministersRequest = isLocalScope
           ? Promise.resolve<Minister[]>([])
-          : fetchApi<Minister[]>('/api/ministers?pageNumber=1&pageQuantity=200');
+          : fetchAllPages<Minister>(fetchApi, '/api/ministers');
 
         const [churchesRes, cellsRes, federationsRes, ministersRes, membersRes] = await Promise.allSettled([
           churchesRequest,
-          fetchApi<Cell[]>('/api/cells'),
+          fetchAllPages<Cell>(fetchApi, '/api/cells'),
           federationsRequest,
           ministersRequest,
-          fetchApi<Member[]>('/api/members'),
+          fetchAllPages<Member>(fetchApi, '/api/members'),
         ]);
 
         setChurches(settledValue(churchesRes) ?? []);
@@ -563,9 +566,7 @@ export default function Familias() {
     setFamilyMembers([]);
 
     try {
-      const result = await fetchApi<Member[]>(
-        `/api/members/family/${item.id}`
-      );
+      const result = await fetchAllPages<Member>(fetchApi, `/api/members/family/${item.id}`);
 
       setFamilyMembers(Array.isArray(result) ? result : []);
       setShowMembersModal(true);
@@ -602,6 +603,7 @@ export default function Familias() {
           : null;
         if (nextManPhoneError) {
           setManPhoneError(nextManPhoneError);
+          setPhoneAlert({ subject: 'do marido', message: nextManPhoneError });
           return;
         }
       }
@@ -613,6 +615,7 @@ export default function Familias() {
           : null;
         if (nextWomanPhoneError) {
           setWomanPhoneError(nextWomanPhoneError);
+          setPhoneAlert({ subject: 'da esposa', message: nextWomanPhoneError });
           return;
         }
       }
@@ -793,6 +796,7 @@ export default function Familias() {
 
   return (
     <ICRLayout title="Famílias">
+      {phoneAlert && <PhoneErrorModal subject={phoneAlert.subject} message={phoneAlert.message} onClose={() => setPhoneAlert(null)} />}
       <CRUDTable
         title="Famílias"
         topContent={topFilters}
@@ -842,7 +846,7 @@ export default function Familias() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <SmartSelect
-                  label="Igreja *"
+                  label="Igreja"
                   selectedId={form.churchId}
                   selectedItem={scopedChurches.find(c => c.id === form.churchId) ? { id: scopedChurches.find(c => c.id === form.churchId)!.id, name: scopedChurches.find(c => c.id === form.churchId)!.name } : null}
                   onSelect={(id) => {
@@ -893,7 +897,7 @@ export default function Familias() {
                 />
               </div>
               <DateInputWithPaste
-                label="Data de Casamento"
+                label="Data de Casamento (Opcional)"
                 max={todayDate}
                 value={form.weddingDate}
                 onChange={(e) => setF('weddingDate', e.target.value)}

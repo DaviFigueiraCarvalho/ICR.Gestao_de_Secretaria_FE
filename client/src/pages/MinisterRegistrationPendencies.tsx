@@ -5,6 +5,7 @@ import { useICRApi } from '../hooks/useICRApi';
 import { DEFAULT_COUNTRY_CODE } from '../lib/country';
 import { toast } from 'sonner';
 
+import { fetchAllPages } from '../lib/fetch-all-pages';
 interface PendingMinisterRegistration {
   memberId: number;
   memberName: string;
@@ -30,7 +31,7 @@ export default function MinisterRegistrationPendencies() {
     setLoading(true);
     setError(null);
     try {
-      const result = await fetchApi<PendingMinisterRegistration[]>('/api/ministers/pending-registrations');
+      const result = await fetchAllPages<PendingMinisterRegistration>(fetchApi, '/api/ministers/pending-registrations');
       setItems(Array.isArray(result) ? result : []);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Erro ao carregar pendências ministeriais');

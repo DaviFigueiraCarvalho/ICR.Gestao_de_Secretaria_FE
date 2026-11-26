@@ -10,6 +10,7 @@ import { settledValue } from '@/lib/utils';
 import { buildPaginatedListEndpoint } from '../lib/paginated-list-query';
 import { toast } from 'sonner';
 
+import { fetchAllPages } from '../lib/fetch-all-pages';
 interface Usuario {
   id: number;
   username: string;
@@ -226,7 +227,7 @@ acesse em: https://app.icravivalista.com.br/login`;
   const loadLookups = async () => {
     try {
       const [rolesResult] = await Promise.allSettled([
-        fetchApi<unknown>('/api/user-roles/roles'),
+        fetchAllPages<unknown>(fetchApi, '/api/user-roles/roles'),
       ]);
 
       setRoles(normalizeRoles(settledValue(rolesResult)));
@@ -348,7 +349,7 @@ acesse em: https://app.icravivalista.com.br/login`;
     setRolesUser(item);
     setShowRolesModal(true);
     try {
-      const result = await fetchApi<unknown>(`/api/user-roles/users/${item.id}/roles`);
+      const result = await fetchAllPages<unknown>(fetchApi, `/api/user-roles/users/${item.id}/roles`);
       const normalized = normalizeRoles(result);
       setAssignedRoleIds(normalized.map((role) => role.id));
     } catch (err) {

@@ -12,6 +12,7 @@ import { buildPaginatedListEndpoint } from '../lib/paginated-list-query';
 import { DEFAULT_COUNTRY_CODE, normalizePostalCode } from '../lib/country';
 import { toast } from 'sonner';
 
+import { fetchAllPages } from '../lib/fetch-all-pages';
 interface IgrejaForm {
   name: string;
   federationId: number | '';
@@ -122,11 +123,11 @@ export default function Igrejas() {
     const loadReferenceData = async () => {
       const federationsRequest = isLocalScope
         ? Promise.resolve<Federation[]>([])
-        : fetchApi<Federation[]>('/api/federations');
+        : fetchAllPages<Federation>(fetchApi, '/api/federations');
 
       const [federationsResult, ministersResult] = await Promise.allSettled([
         federationsRequest,
-        fetchApi<Minister[]>('/api/ministers?pageNumber=1&pageQuantity=200'),
+        fetchAllPages<Minister>(fetchApi, '/api/ministers'),
       ]);
 
       setFederations(settledValue(federationsResult) ?? []);

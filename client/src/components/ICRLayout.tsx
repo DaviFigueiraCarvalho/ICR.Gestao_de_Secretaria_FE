@@ -9,6 +9,7 @@ import SupportButton from './SupportButton';
 import SessionTimer from './SessionTimer';
 import { useICRApi } from '../hooks/useICRApi';
 
+import { fetchAllPages } from '../lib/fetch-all-pages';
 const ICR_LOGO = icrLogo;
 
 interface NavItem {
@@ -110,7 +111,7 @@ export default function ICRLayout({ children, title }: ICRLayoutProps) {
 
     const loadPendingMinisterRegistrations = async () => {
       try {
-        const result = await fetchApi<unknown[]>('/api/ministers/pending-registrations');
+        const result = await fetchAllPages<unknown>(fetchApi, '/api/ministers/pending-registrations');
         setPendingMinisterRegistrations(Array.isArray(result) ? result.length : 0);
       } catch {
         setPendingMinisterRegistrations(0);

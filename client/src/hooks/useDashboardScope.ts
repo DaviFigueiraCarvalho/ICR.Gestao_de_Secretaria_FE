@@ -4,6 +4,7 @@ import { useICRApi, type Church, type DashboardNational, type Federation } from 
 import { getScopeLevel } from '../lib/scope-access';
 import { settledValue } from '@/lib/utils';
 
+import { fetchAllPages } from '../lib/fetch-all-pages';
 export type DashboardScopeType = 'national' | 'federation' | 'area' | 'church';
 
 type AsyncResource<T> = {
@@ -143,9 +144,9 @@ export function useDashboardScope() {
         if (scopeLevel === 'federated') {
           const scopedFederationId = toNumber(user?.federationId);
           const [federationsResult, churchesResult] = await Promise.allSettled([
-            fetchApi<Federation[]>('/api/federations'),
+            fetchAllPages<Federation>(fetchApi, '/api/federations'),
             scopedFederationId
-              ? fetchApi<Church[]>(`/api/churches/federation/${scopedFederationId}`)
+              ? fetchAllPages<Church>(fetchApi, `/api/churches/federation/${scopedFederationId}`)
               : Promise.resolve([] as Church[]),
           ]);
 
@@ -156,8 +157,8 @@ export function useDashboardScope() {
         }
 
         const [federationsResult, churchesResult] = await Promise.allSettled([
-          fetchApi<Federation[]>('/api/federations'),
-          fetchApi<Church[]>('/api/churches'),
+          fetchAllPages<Federation>(fetchApi, '/api/federations'),
+          fetchAllPages<Church>(fetchApi, '/api/churches'),
         ]);
 
         if (cancelled) return;

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ICRLayout from '../components/ICRLayout';
 import CRUDTable, { Column } from '../components/CRUDTable';
 import SmartSelect, { SmartSelectOption } from '../components/SmartSelect';
+import SoloFamilyModal, { SoloFamilyData } from '../components/SoloFamilyModal';
+import PhoneErrorModal from '../components/PhoneErrorModal';
 import MultiSelect from '../components/MultiSelect';
 import AddressFormFields, { AddressFormValue } from '../components/AddressFormFields';
 import { useICRAuth } from '../contexts/ICRAuthContext';
@@ -24,6 +26,7 @@ import {
 } from '../lib/member-roles';
 import { toast } from 'sonner';
 
+import { fetchAllPages } from '../lib/fetch-all-pages';
 interface MembroForm {
   name: string;
   familyId: number | '';
@@ -144,6 +147,8 @@ export default function Membros() {
     isLocalScope && typeof user?.churchId === 'number' ? user.churchId : undefined,
   );
   const [selectedCellId, setSelectedCellId] = useState<number | undefined>();
+  const [showSoloFamily, setShowSoloFamily] = useState(false);
+  const [phoneAlert, setPhoneAlert] = useState<string | null>(null);
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [showMinisterEditModal, setShowMinisterEditModal] = useState(false);
   const [selectedMinister, setSelectedMinister] = useState<Minister | null>(null);
@@ -212,7 +217,7 @@ export default function Membros() {
       };
     }
 
-    const ministers = await fetchApi<Minister[]>('/api/ministers?pageNumber=1&pageQuantity=100').catch(() => []);
+    const ministers = await fetchAllPages<Minister>(fetchApi, '/api/ministers').catch(() => []);
     const existingMinister = Array.isArray(ministers)
       ? ministers.find((minister) => minister.memberId === memberId)
       : undefined;
@@ -279,12 +284,12 @@ export default function Membros() {
 
   const loadReferenceData = useCallback(async () => {
     const requestList = [
-      fetchApi<Family[]>('/api/families?pageNumber=1&pageQuantity=100'),
+      fetchAllPages<Family>(fetchApi, '/api/families'),
       isLocalScope && typeof user?.churchId === 'number'
         ? fetchApi<Church>(`/api/churches/${user.churchId}`).then((church) => [church]).catch(() => buildLocalChurchFallback(user.churchId))
-        : fetchApi<Church[]>('/api/churches'),
-      isLocalScope ? Promise.resolve<Federation[]>([]) : fetchApi<Federation[]>('/api/federations'),
-      isLocalScope ? Promise.resolve<Minister[]>([]) : fetchApi<Minister[]>('/api/ministers?pageNumber=1&pageQuantity=200'),
+        : fetchAllPages<Church>(fetchApi, '/api/churches'),
+      isLocalScope ? Promise.resolve<Federation[]>([]) : fetchAllPages<Federation>(fetchApi, '/api/federations'),
+      isLocalScope ? Promise.resolve<Minister[]>([]) : fetchAllPages<Minister>(fetchApi, '/api/ministers'),
     ];
 
     const [familiesResult, churchesResult, federationsResult, ministersResult] = await Promise.allSettled(requestList);
@@ -341,7 +346,7 @@ export default function Membros() {
     setShowModal(true);
   };
 
-  const handleSave = async () => {
+  const handleSave = async (soloFamily?: SoloFamilyData) => {
     if (saving) return;
 
     if (!form.name.trim()) { toast.error('Nome é obrigatório'); return; }
@@ -352,7 +357,7 @@ export default function Membros() {
       : null;
     if (phoneValidationError) {
       setPhoneError(phoneValidationError);
-      toast.error(phoneValidationError);
+      setPhoneAlert(phoneValidationError);
       return;
     }
 
@@ -376,7 +381,14 @@ export default function Membros() {
       }
     }
 
+    // Todo membro precisa de família: sem seleção, abre o popup para criar uma só com ele.
+    if (!editItem && !form.familyId && !soloFamily) {
+      setShowSoloFamily(true);
+      return;
+    }
+
     setSaving(true);
+    let soloFamilyId: number | undefined;
     try {
       const body: Record<string, unknown> = {
         name: form.name,
@@ -384,6 +396,20 @@ export default function Membros() {
         hasBeenMarried: form.hasBeenMarried,
       };
       if (form.familyId) body.familyId = Number(form.familyId);
+      else if (soloFamily) {
+        const createdFamily = await fetchApi<Family>('/api/families', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: soloFamily.name,
+            churchId: soloFamily.churchId,
+            cellId: soloFamily.cellId,
+            ...(soloFamily.weddingDate ? { weddingDate: soloFamily.weddingDate } : {}),
+          }),
+        });
+        if (!createdFamily?.id) throw new Error('Falha ao criar a família do membro');
+        soloFamilyId = createdFamily.id;
+        body.familyId = soloFamilyId;
+      }
       if (form.birthDate) body.birthDate = form.birthDate;
       body.role = Number(form.role);
       body.cellPhone = normalizedCellPhone
@@ -399,11 +425,27 @@ export default function Membros() {
         await fetchApi(`/api/members/${editItem.id}`, { method: 'PATCH', body: JSON.stringify(body) });
         toast.success('Membro atualizado com sucesso');
       } else {
-        const createdMember = await fetchApi<Member>('/api/members', { method: 'POST', body: JSON.stringify(body) });
-        memberId = createdMember?.id;
+        try {
+          const createdMember = await fetchApi<Member>('/api/members', { method: 'POST', body: JSON.stringify(body) });
+          memberId = createdMember?.id;
 
-        if (!memberId) {
-          throw new Error('Falha ao obter ID do membro criado');
+          if (!memberId) {
+            throw new Error('Falha ao obter ID do membro criado');
+          }
+
+          // Família só dele: vincula como marido ou esposa conforme o gênero.
+          if (soloFamilyId) {
+            await fetchApi(`/api/families/${soloFamilyId}`, {
+              method: 'PATCH',
+              body: JSON.stringify(Number(form.gender) === GENDER_FEMALE ? { womanId: memberId } : { manId: memberId }),
+            });
+          }
+        } catch (memberErr) {
+          // Evita deixar uma família vazia se o membro não foi salvo.
+          if (soloFamilyId) {
+            await fetchApi(`/api/families/${soloFamilyId}`, { method: 'DELETE' }).catch(() => undefined);
+          }
+          throw memberErr;
         }
 
         toast.success('Membro criado com sucesso');
@@ -418,6 +460,7 @@ export default function Membros() {
         }
       }
 
+      setShowSoloFamily(false);
       setShowModal(false);
       void loadMembers();
     } catch (err) {
@@ -724,6 +767,26 @@ export default function Membros() {
 
       {selectedMemberCard}
 
+      {phoneAlert && <PhoneErrorModal message={phoneAlert} onClose={() => setPhoneAlert(null)} />}
+
+      {showSoloFamily && (() => {
+        const lockedChurchId = isLocalScope ? user?.churchId : undefined;
+        const presetChurchId = lockedChurchId ?? selectedChurchId;
+        const presetChurch = typeof presetChurchId === 'number'
+          ? scopedChurches.find((church) => church.id === presetChurchId)
+          : undefined;
+        return (
+          <SoloFamilyModal
+            initialName={form.name.trim()}
+            initialChurch={presetChurch ? { id: presetChurch.id, name: `${presetChurch.id} - ${presetChurch.name}` } : null}
+            lockChurch={typeof lockedChurchId === 'number'}
+            saving={saving}
+            onCancel={() => setShowSoloFamily(false)}
+            onConfirm={(data) => void handleSave(data)}
+          />
+        );
+      })()}
+
       {showModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div className="bg-[#2b2b2b] rounded-xl p-6 max-w-md w-full shadow-2xl max-h-[90vh] overflow-y-auto">
@@ -902,7 +965,7 @@ export default function Membros() {
                 className="px-4 py-2 rounded-lg border border-white/20 text-white/60 hover:text-white hover:border-white/40 transition-colors font-['Nunito'] text-sm">
                 Cancelar
               </button>
-              <button onClick={handleSave} disabled={saving}
+              <button onClick={() => void handleSave()} disabled={saving}
                 className="px-4 py-2 rounded-lg bg-[#017158] hover:bg-[#01a07e] text-white transition-colors font-['Nunito'] text-sm font-medium disabled:opacity-50">
                 {saving ? 'Salvando...' : 'Salvar'}
               </button>

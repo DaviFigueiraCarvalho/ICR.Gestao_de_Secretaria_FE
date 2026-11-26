@@ -76,9 +76,15 @@ export function useICRApi() {
 
 // ─── Tipos da API ICR ────────────────────────────────────────────────────────
 
+export const FEDERATION_TYPES = [
+  { value: 0, label: 'Comissão Federada' },
+  { value: 1, label: 'Comissão Integrada' },
+] as const;
+
 export interface Federation {
   id: number;
   name: string;
+  type: number;
   ministerId: number;
   ministerName: string;
   resultMessage?: string;

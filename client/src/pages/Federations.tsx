@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import ICRLayout from '../components/ICRLayout';
 import CRUDTable, { Column } from '../components/CRUDTable';
 import SmartSelect from '../components/SmartSelect';
-import { useICRApi, Federation, Minister } from '../hooks/useICRApi';
+import { useICRApi, Federation, Minister, FEDERATION_TYPES } from '../hooks/useICRApi';
 import { settledValue } from '@/lib/utils';
 import { toast } from 'sonner';
 
+import { fetchAllPages } from '../lib/fetch-all-pages';
 interface FederacaoForm {
   name: string;
+  type: number;
   ministerId: number | '';
 }
 
@@ -18,7 +20,7 @@ export default function Federacoes() {
   const [error, setError] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [editItem, setEditItem] = useState<Federation | null>(null);
-  const [form, setForm] = useState<FederacaoForm>({ name: '', ministerId: '' });
+  const [form, setForm] = useState<FederacaoForm>({ name: '', type: 0, ministerId: '' });
   const [saving, setSaving] = useState(false);
   const [ministers, setMinisters] = useState<Minister[]>([]);
 
@@ -27,8 +29,8 @@ export default function Federacoes() {
     setError(null);
     try {
       const [federationsResult, ministersResult] = await Promise.allSettled([
-        fetchApi<Federation[]>('/api/federations'),
-        fetchApi<Minister[]>('/api/ministers?pageNumber=1&pageQuantity=200'),
+        fetchAllPages<Federation>(fetchApi, '/api/federations'),
+        fetchAllPages<Minister>(fetchApi, '/api/ministers'),
       ]);
 
       if (federationsResult.status === 'rejected') {
@@ -48,13 +50,13 @@ export default function Federacoes() {
 
   const openAdd = () => {
     setEditItem(null);
-    setForm({ name: '', ministerId: '' });
+    setForm({ name: '', type: 0, ministerId: '' });
     setShowModal(true);
   };
 
   const openEdit = (item: Federation) => {
     setEditItem(item);
-    setForm({ name: item.name, ministerId: item.ministerId || '' });
+    setForm({ name: item.name, type: item.type ?? 0, ministerId: item.ministerId || '' });
     setShowModal(true);
   };
 
@@ -67,6 +69,7 @@ export default function Federacoes() {
     try {
       const body = {
         name: form.name,
+        type: form.type,
         // A API interpreta 0 como remoção do ministro vinculado.
         ministerId: form.ministerId ? Number(form.ministerId) : 0,
       };
@@ -100,6 +103,7 @@ export default function Federacoes() {
   const columns: Column<Federation>[] = [
     { key: 'id', label: 'ID' },
     { key: 'name', label: 'Nome' },
+    { key: 'type', label: 'Tipo', render: (item) => FEDERATION_TYPES.find((t) => t.value === item.type)?.label ?? '-' },
     { key: 'ministerName', label: 'Ministro', render: (item) => item.ministerName || '-' },
   ];
 
@@ -143,6 +147,18 @@ export default function Federacoes() {
                   className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] transition-colors"
                   placeholder="Nome da área"
                 />
+              </div>
+              <div>
+                <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Tipo *</label>
+                <select
+                  value={form.type}
+                  onChange={(e) => setForm({ ...form, type: Number(e.target.value) })}
+                  className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] transition-colors"
+                >
+                  {FEDERATION_TYPES.map((t) => (
+                    <option key={t.value} value={t.value}>{t.label}</option>
+                  ))}
+                </select>
               </div>
                            <SmartSelect
                                label="Ministro"

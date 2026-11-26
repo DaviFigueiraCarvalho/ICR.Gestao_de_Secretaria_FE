@@ -19,6 +19,7 @@ import { isPermissionError } from '@/lib/utils';
 import { settledValue } from '@/lib/utils';
 import PermissionDeniedError from '../components/PermissionDeniedError';
 
+import { fetchAllPages } from '../lib/fetch-all-pages';
 interface RepassRow {
   churchId: number;
   churchName: string;
@@ -197,8 +198,8 @@ export default function Repasses() {
     setError(null);
     try {
       const [refs, churchList] = await Promise.allSettled([
-        fetchApi<Reference[]>('/api/repasses/references'),
-        fetchApi<Church[]>('/api/churches'),
+        fetchAllPages<Reference>(fetchApi, '/api/repasses/references'),
+        fetchAllPages<Church>(fetchApi, '/api/churches'),
       ]);
 
       const resolvedRefs = settledValue(refs) ?? [];
@@ -220,7 +221,7 @@ export default function Repasses() {
   const loadRepasses = async (refId: number) => {
     try {
       const [repassesResult, summaryResult] = await Promise.all([
-        fetchApi<Repass[]>(`/api/repasses/reference/${refId}`),
+        fetchAllPages<Repass>(fetchApi, `/api/repasses/reference/${refId}`),
         fetchApi<RepassSummary>(`/api/repasses/reference/${refId}/summary`),
       ]);
 
@@ -252,6 +253,11 @@ export default function Repasses() {
       id: church.id,
       name: church.name,
     }));
+  };
+
+  const fetchReferenceItems = async (page: number): Promise<SmartSelectOption[]> => {
+    const results = await fetchApi<Reference[]>(`/api/repasses/references?pageNumber=${page}&pageQuantity=10`);
+    return (Array.isArray(results) ? results : []).map((reference) => ({ id: reference.id, name: reference.name }));
   };
 
   // Build rows: all churches with their repass status for selected reference
@@ -814,17 +820,16 @@ export default function Repasses() {
                 />
               </div>
               <div>
-                <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Referência (Mês) *</label>
-                <select
-                  value={form.reference}
-                  onChange={e => setForm({ ...form, reference: e.target.value ? Number(e.target.value) : '' })}
-                  className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158]"
-                >
-                  <option value="">Selecione a referência</option>
-                  {references.map(r => (
-                    <option key={r.id} value={r.id}>{r.name}</option>
-                  ))}
-                </select>
+                <SmartSelect
+                  label="Referência (Mês)"
+                  selectedId={form.reference}
+                  selectedItem={references.find(r => r.id === form.reference) ? { id: form.reference as number, name: references.find(r => r.id === form.reference)!.name } : null}
+                  onSelect={(id) => setForm({ ...form, reference: id === '' ? '' : Number(id) })}
+                  placeholder="Selecione a referência"
+                  searchable={false}
+                  fetchItems={fetchReferenceItems}
+                  required
+                />
               </div>
               <div>
                 <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Valor (R$) *</label>

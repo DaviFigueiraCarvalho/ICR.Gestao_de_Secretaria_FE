@@ -10,6 +10,7 @@ import { settledValue } from '@/lib/utils';
 import { buildPaginatedListEndpoint } from '../lib/paginated-list-query';
 import { toast } from 'sonner';
 
+import { fetchAllPages } from '../lib/fetch-all-pages';
 interface CelulaForm {
   name: string;
   type: number | '';
@@ -154,22 +155,22 @@ export default function Celulas() {
         ? fetchApi<Church>(`/api/churches/${user.churchId}`)
             .then((church) => [church])
             .catch(() => buildLocalChurchFallback(user.churchId))
-        : fetchApi<Church[]>('/api/churches');
+        : fetchAllPages<Church>(fetchApi, '/api/churches');
 
       const federationsRequest = isLocalScope
         ? Promise.resolve<Federation[]>([])
-        : fetchApi<Federation[]>('/api/federations');
+        : fetchAllPages<Federation>(fetchApi, '/api/federations');
 
       const ministersRequest = isLocalScope
         ? Promise.resolve<Minister[]>([])
-        : fetchApi<Minister[]>('/api/ministers?pageNumber=1&pageQuantity=200');
+        : fetchAllPages<Minister>(fetchApi, '/api/ministers');
 
       const [churchesResult, familiesResult, federationsResult, ministersResult, membersResult] = await Promise.allSettled([
         churchesRequest,
-        fetchApi<Family[]>('/api/families?pageNumber=1&pageQuantity=200'),
+        fetchAllPages<Family>(fetchApi, '/api/families'),
         federationsRequest,
         ministersRequest,
-        fetchApi<Member[]>('/api/members?pageNumber=1&pageQuantity=200'),
+        fetchAllPages<Member>(fetchApi, '/api/members'),
       ]);
 
       setChurches(settledValue(churchesResult) ?? []);
