@@ -29,3 +29,19 @@ jobs:
           context: .
           push: true
           tags: ghcr.io/davifigueiracarvalho/icr-gestao-secretaria-fe:latest
+
+  deploy:
+    # Só dispara depois que a imagem :latest foi publicada no GHCR.
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Dokploy deploy (frontend)
+        env:
+          DOKPLOY_WEBHOOK_URL: ${{ secrets.DOKPLOY_WEBHOOK_URL }}
+        run: |
+          if [ -z "$DOKPLOY_WEBHOOK_URL" ]; then
+            echo "Secret DOKPLOY_WEBHOOK_URL não configurado" >&2
+            exit 1
+          fi
+          curl --fail --silent --show-error -X POST "$DOKPLOY_WEBHOOK_URL"

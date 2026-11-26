@@ -1,0 +1,47 @@
+# Compose do FRONTEND para o Dokploy (deploy independente do backend).
+# No Dokploy: Create Service > Compose > aponte para este repositório e este arquivo.
+services:
+  icr.fe:
+    image: ghcr.io/davifigueiracarvalho/icr-gestao-secretaria-fe:latest
+    pull_policy: always
+    restart: unless-stopped
+
+    expose:
+      - "3000"
+
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      # O servidor Node do FE faz proxy de /api/icr/* para a API (server-side),
+      # então use a URL pública da API (o backend está em outro compose).
+      ICR_API_URL: ${ICR_API_URL:-https://api.icravivalista.com.br}
+
+    networks:
+      - dokploy-network
+
+    healthcheck:
+      # node:alpine não tem curl; wget vem no busybox.
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=dokploy-network
+
+      - traefik.http.routers.icr-fe-web.rule=Host(`app.icravivalista.com.br`)
+      - traefik.http.routers.icr-fe-web.entrypoints=web
+      - traefik.http.routers.icr-fe-web.middlewares=redirect-to-https@file
+      - traefik.http.routers.icr-fe-web.service=icr-fe-web
+      - traefik.http.services.icr-fe-web.loadbalancer.server.port=3000
+
+      - traefik.http.routers.icr-fe-websecure.rule=Host(`app.icravivalista.com.br`)
+      - traefik.http.routers.icr-fe-websecure.entrypoints=websecure
+      - traefik.http.routers.icr-fe-websecure.tls.certresolver=letsencrypt
+      - traefik.http.routers.icr-fe-websecure.service=icr-fe-websecure
+      - traefik.http.services.icr-fe-websecure.loadbalancer.server.port=3000
+
+networks:
+  dokploy-network:
+    external: true
