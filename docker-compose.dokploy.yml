@@ -2,8 +2,9 @@
 # No Dokploy: Create Service > Compose > aponte para este repositório e este arquivo.
 services:
   icr.fe:
-    image: ghcr.io/davifigueiracarvalho/icr-gestao-secretaria-fe:latest
-    pull_policy: always
+    build:
+      context: .
+      dockerfile: Dockerfile
     restart: unless-stopped
 
     expose:
