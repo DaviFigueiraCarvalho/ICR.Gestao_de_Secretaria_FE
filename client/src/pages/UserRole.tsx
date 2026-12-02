@@ -629,7 +629,7 @@ acesse em: https://app.icravivalista.com.br/login`;
                   className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158]"
                 >
                   <option value={0}>Local</option>
-                  <option value={1}>Comissão Federada</option>
+                  <option value={1}>Área Federada</option>
                   <option value={2}>Federação</option>
                 </select>
               </div>

@@ -77,8 +77,8 @@ export function useICRApi() {
 // ─── Tipos da API ICR ────────────────────────────────────────────────────────
 
 export const FEDERATION_TYPES = [
-  { value: 0, label: 'Comissão Federada' },
-  { value: 1, label: 'Comissão Integrada' },
+  { value: 0, label: 'Área Federada' },
+  { value: 1, label: 'Área Integrada' },
 ] as const;
 
 export interface Federation {
@@ -229,6 +229,7 @@ export interface Repass {
   id: number;
   churchId: number;
   churchName?: string;
+  federationName?: string;
   reference: number;
   referenceName?: string;
   amount: number;

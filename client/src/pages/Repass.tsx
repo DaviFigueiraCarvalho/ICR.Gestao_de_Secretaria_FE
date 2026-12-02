@@ -260,6 +260,15 @@ export default function Repasses() {
     return (Array.isArray(results) ? results : []).map((reference) => ({ id: reference.id, name: reference.name }));
   };
 
+  // Igrejas desativadas (ausentes de /api/churches) só aparecem se já repassaram na referência
+  const allChurches = useMemo(() => {
+    const known = new Set(churches.map(c => c.id));
+    const inactive = repasses
+      .filter(r => r.churchId && !known.has(r.churchId))
+      .map(r => ({ id: r.churchId, name: `${r.churchName ?? `Igreja ${r.churchId}`} (desativada)`, federationName: r.federationName }) as Church);
+    return [...churches, ...inactive];
+  }, [churches, repasses]);
+
   // Build rows: all churches with their repass status for selected reference
   const rows = useMemo((): RepassRow[] => {
     const getSortPriority = (amount?: number) => {
@@ -269,7 +278,7 @@ export default function Repasses() {
       return 2; // Nao pagos
     };
 
-    return churches
+    return allChurches
       .filter(c => !search || c.name.toLowerCase().includes(search.toLowerCase()) || (c.federationName || '').toLowerCase().includes(search.toLowerCase()))
       .map(church => {
         const repass = repasses.find(r => r.churchId === church.id);
@@ -292,7 +301,7 @@ export default function Repasses() {
 
         return a.churchName.localeCompare(b.churchName, 'pt-BR', { sensitivity: 'base' });
       });
-  }, [churches, repasses, search]);
+  }, [allChurches, repasses, search]);
 
   const totalPaid = summary?.totalRepassed ?? 0;
   const paidCount = summary?.churchesUpToDate ?? 0;
