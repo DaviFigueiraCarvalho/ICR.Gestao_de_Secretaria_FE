@@ -1,6 +1,6 @@
 import { useICRAuth } from "@/contexts/ICRAuthContext";
 import { useLocation } from "wouter";
-import { LayoutDashboard, Users, LogOut, PanelLeft, Church, Hub, Group } from "lucide-react";
+import { LayoutDashboard, Users, LogOut, Church } from "lucide-react";
 import { Button } from "./ui/button";
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarTrigger, SidebarInset } from "./ui/sidebar";
 import { Avatar, AvatarFallback } from "./ui/avatar";
@@ -25,8 +25,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <Sidebar collapsible="icon">
         <SidebarHeader className="h-16 justify-center px-4">
           <div className="flex items-center gap-3">
-            <div className="bg-[#017158] p-1.5 rounded-lg text-white">ICR</div>
-            <span className="font-bold text-[#017158] group-data-[collapsible=icon]:hidden">Secretaria</span>
+            <div className="bg-primary px-2 py-1 rounded-md text-sm font-bold text-primary-foreground">ICR</div>
+            <span className="font-semibold text-brand group-data-[collapsible=icon]:hidden">Secretaria</span>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -38,7 +38,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   onClick={() => setLocation(item.path)}
                   tooltip={item.label}
                 >
-                  <item.icon className={location === item.path ? "text-[#017158]" : ""} />
+                  <item.icon aria-hidden className={location === item.path ? "text-brand" : "text-muted-foreground"} />
                   <span>{item.label}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -53,15 +53,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div className="flex-1 overflow-hidden group-data-[collapsible=icon]:hidden">
               <p className="text-sm font-medium truncate">{user?.memberName}</p>
             </div>
-            <button onClick={logout} className="text-destructive hover:bg-destructive/10 p-1 rounded group-data-[collapsible=icon]:hidden">
-              <LogOut size={16} />
+            <button type="button" onClick={logout} aria-label="Sair do sistema" title="Sair" className="grid size-9 place-items-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md group-data-[collapsible=icon]:hidden">
+              <LogOut aria-hidden size={16} />
             </button>
           </div>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <header className="flex h-14 items-center gap-4 border-b px-4 lg:h-[60px]">
-          <SidebarTrigger />
+          <SidebarTrigger aria-label="Alternar menu lateral" />
         </header>
         <main className="flex-1 p-4 overflow-auto">{children}</main>
       </SidebarInset>

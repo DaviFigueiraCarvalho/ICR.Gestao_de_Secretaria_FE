@@ -88,65 +88,56 @@ export default function DashboardSummaryCard({
   const directValue = Array.isArray(data) ? null : toNumber(data);
   const hasItemList = items.length > 0;
 
+  const gridCols = columns === 2 ? "md:grid-cols-2" : columns === 3 ? "md:grid-cols-3" : "grid-cols-1";
+
   return (
-    <Card
-      className={cn(
-        'overflow-hidden border border-[#cfe4dc] bg-white text-[#123b33] shadow-[0_8px_24px_rgba(1,113,88,0.08)] dark:border-white/10 dark:bg-[#2b2b2b] dark:text-white',
-        className,
-      )}
-    >
-      <CardHeader className="px-5 pb-3 pt-5">
-        <CardTitle className="text-lg font-['Nunito'] font-semibold text-[#0f5f4d] dark:text-white">
-          {title}
-        </CardTitle>
+    <Card className={cn("gap-4 overflow-hidden", className)}>
+      <CardHeader className="px-5">
+        <CardTitle className="text-base text-foreground">{title}</CardTitle>
       </CardHeader>
-      <CardContent className="px-5 pb-5">
+      <CardContent className="px-5">
         {loading ? (
-          <div className="space-y-3">
-            <Skeleton className="h-12 w-28 bg-black/10 dark:bg-white/15" />
-            <div className={`grid gap-2 ${columns === 2 ? 'md:grid-cols-2' : columns === 3 ? 'md:grid-cols-3' : 'grid-cols-1'}`}>
-              <Skeleton className="h-8 w-full bg-black/10 dark:bg-white/15" />
-              <Skeleton className="h-8 w-full bg-black/10 dark:bg-white/15" />
-              <Skeleton className="h-8 w-full bg-black/10 dark:bg-white/15" />
-            </div>
+          <div role="status" aria-label={`Carregando ${title}`} className="space-y-3">
+            <Skeleton className="h-10 w-28" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-4/5" />
+            <span className="sr-only">Carregando…</span>
           </div>
         ) : error ? (
-          <div className="space-y-2">
-            <div className="text-4xl font-['Nunito'] font-bold leading-none">—</div>
-            <p className="text-sm text-[#4b756b] dark:text-white/75 font-['Nunito']">{error}</p>
-          </div>
-        ) : hasItemList ? (
-          <div className="space-y-2">
-            <div className={`grid gap-2 ${columns === 2 ? 'md:grid-cols-2' : columns === 3 ? 'md:grid-cols-3' : 'grid-cols-1'}`}>
-              {items.map((item) => (
-                <div
-                  key={item.label}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-[#017158]/15 bg-[#f8fcfa] px-4 py-3 dark:border-white/10 dark:bg-white/5"
-                >
-                  <span className="text-sm font-['Nunito'] text-[#123b33] dark:text-white/95 truncate">
-                    {item.label}
-                  </span>
-                  <span className="shrink-0 rounded-full border border-[#017158]/20 bg-white px-3 py-1 text-sm font-['Nunito'] font-semibold text-[#017158] dark:border-white/10 dark:bg-white/10 dark:text-white">
-                    {typeof item.value === 'number' ? formatNumber(item.value) : item.value}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <p className="text-sm text-white/75 font-['Nunito']">
-              Quantidade de cada categoria nesta visão
+          <div role="alert" className="space-y-1">
+            <div className="text-3xl font-semibold leading-none text-muted-foreground" aria-hidden>—</div>
+            <p className="text-sm text-muted-foreground">
+              Não foi possível carregar esta visão. {error}
             </p>
           </div>
+        ) : hasItemList ? (
+          <>
+            <ul className={cn("grid gap-x-8", gridCols)}>
+              {items.map((item) => (
+                <li
+                  key={item.label}
+                  className="flex items-baseline justify-between gap-3 border-b border-border py-2.5 last:border-b-0"
+                >
+                  <span className="text-sm text-foreground truncate">{item.label}</span>
+                  <span className="shrink-0 text-base font-semibold text-foreground tabular-nums">
+                    {typeof item.value === "number" ? formatNumber(item.value) : item.value}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-muted-foreground">Quantidade de cada categoria nesta visão</p>
+          </>
         ) : directValue === null ? (
-          <div className="space-y-2">
-            <div className="text-4xl font-['Nunito'] font-bold leading-none">—</div>
-            <p className="text-sm text-[#4b756b] dark:text-white/75 font-['Nunito']">{emptyMessage}</p>
+          <div className="space-y-1">
+            <div className="text-3xl font-semibold leading-none text-muted-foreground" aria-hidden>—</div>
+            <p className="text-sm text-muted-foreground">{emptyMessage}</p>
           </div>
         ) : (
-          <div className="space-y-2">
-            <div className="text-5xl font-['Nunito'] font-bold leading-none tracking-tight">
+          <div className="space-y-1">
+            <div className="text-4xl font-semibold leading-none tracking-tight text-foreground tabular-nums">
               {formatNumber(directValue)}
             </div>
-            <p className="text-sm text-[#4b756b] dark:text-white/75 font-['Nunito']">Atualizado conforme a visão selecionada</p>
+            <p className="text-sm text-muted-foreground">Atualizado conforme a visão selecionada</p>
           </div>
         )}
       </CardContent>

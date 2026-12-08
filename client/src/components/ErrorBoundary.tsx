@@ -31,24 +31,29 @@ class ErrorBoundary extends Component<Props, State> {
               className="text-destructive mb-6 flex-shrink-0"
             />
 
-            <h2 className="text-xl mb-4">An unexpected error occurred.</h2>
+            <h2 className="text-xl font-semibold mb-2">Algo deu errado nesta tela</h2>
+            <p className="text-sm text-muted-foreground mb-6 text-center max-w-md">
+              Seus dados não foram perdidos. Recarregue a página para continuar; se o problema se repetir, envie os detalhes abaixo ao suporte.
+            </p>
 
-            <div className="p-4 w-full rounded bg-muted overflow-auto mb-6">
-              <pre className="text-sm text-muted-foreground whitespace-break-spaces">
+            <details className="w-full rounded-md border border-border bg-muted mb-6">
+              <summary className="cursor-pointer px-4 py-2 text-sm font-medium">Detalhes técnicos</summary>
+              <pre className="p-4 text-xs text-muted-foreground whitespace-break-spaces overflow-auto">
                 {this.state.error?.stack}
               </pre>
-            </div>
+            </details>
 
             <button
+              type="button"
               onClick={() => window.location.reload()}
               className={cn(
-                "flex items-center gap-2 px-4 py-2 rounded-lg",
+                "flex items-center gap-2 h-10 px-4 rounded-md font-semibold",
                 "bg-primary text-primary-foreground",
                 "hover:opacity-90 cursor-pointer"
               )}
             >
               <RotateCcw size={16} />
-              Reload Page
+              Recarregar página
             </button>
           </div>
         </div>

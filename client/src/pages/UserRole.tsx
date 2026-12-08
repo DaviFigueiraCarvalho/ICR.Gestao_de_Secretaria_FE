@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Plus as PlusIcon, ShieldCheck as ShieldCheckIcon, X as XIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import SmartSelect, { SmartSelectOption } from '../components/SmartSelect';
 import CRUDTable, { Column } from '../components/CRUDTable';
@@ -465,7 +466,7 @@ acesse em: https://app.icravivalista.com.br/login`;
       render: (item) => (
         <button
           onClick={() => openRolesModal(item)}
-          className="px-2.5 py-1 rounded-md bg-[#017158]/15 text-[#20d3aa] hover:bg-[#017158]/25 transition-colors text-xs font-['Nunito']"
+          className="px-2.5 py-1 rounded-md bg-accent text-brand hover:bg-accent transition-colors text-xs"
         >
           Gerenciar
         </button>
@@ -561,46 +562,46 @@ acesse em: https://app.icravivalista.com.br/login`;
       <div className="mt-4 flex justify-end">
         <button
           onClick={() => setShowRolesManagerModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-[#2b2b2b] border border-white/20 rounded-lg text-white/80 hover:text-white hover:border-[#017158] transition-colors font-['Nunito'] text-sm"
+          className="flex items-center gap-2 px-4 py-2 bg-card border border-input rounded-lg text-foreground hover:text-foreground hover:border-ring transition-colors text-sm"
         >
-          <span className="material-icons text-[18px]">admin_panel_settings</span>
+          <ShieldCheckIcon aria-hidden className="size-[18px]" />
           Gerenciar Cargos
         </button>
       </div>
 
       {showModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#2b2b2b] rounded-xl p-6 max-w-md w-full shadow-2xl">
+          <div className="bg-card rounded-xl p-6 max-w-md w-full shadow-2xl">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-white font-['Nunito'] font-semibold text-lg">
+              <h3 className="text-foreground font-semibold text-lg">
                 {editItem ? 'Editar Usuário' : 'Novo Usuário'}
               </h3>
-              <button onClick={() => setShowModal(false)} className="text-white/40 hover:text-white transition-colors">
-                <span className="material-icons">close</span>
+              <button onClick={() => setShowModal(false)} className="text-muted-foreground hover:text-foreground transition-colors">
+                <XIcon aria-hidden className="size-5" />
               </button>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Usuário *</label>
+                <label className="text-foreground/80 text-sm block mb-1">Usuário *</label>
                 <input
                   type="text"
                   value={form.username}
                   onChange={(e) => setForm((prev) => ({ ...prev, username: e.target.value }))}
-                  className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158]"
+                  className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
                   placeholder="Nome de usuário"
                 />
               </div>
 
               <div>
-                <label className="text-white/70 text-sm font-['Nunito'] block mb-1">
+                <label className="text-foreground/80 text-sm block mb-1">
                   {editItem ? 'Nova senha (opcional)' : 'Senha *'}
                 </label>
                 <input
                   type="password"
                   value={form.password}
                   onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
-                  className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158]"
+                  className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
                   placeholder={editItem ? 'Informe para alterar' : 'Senha do usuário'}
                 />
               </div>
@@ -622,11 +623,11 @@ acesse em: https://app.icravivalista.com.br/login`;
               </div>
 
               <div>
-                <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Escopo *</label>
+                <label className="text-foreground/80 text-sm block mb-1">Escopo *</label>
                 <select
                   value={form.scope}
                   onChange={(e) => setForm((prev) => ({ ...prev, scope: Number(e.target.value) }))}
-                  className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158]"
+                  className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
                 >
                   <option value={0}>Local</option>
                   <option value={1}>Área Federada</option>
@@ -638,14 +639,14 @@ acesse em: https://app.icravivalista.com.br/login`;
             <div className="flex gap-3 justify-end mt-6">
               <button
                 onClick={() => setShowModal(false)}
-                className="px-4 py-2 rounded-lg border border-white/20 text-white/60 hover:text-white hover:border-white/40 transition-colors font-['Nunito'] text-sm"
+                className="px-4 py-2 rounded-lg border border-input text-muted-foreground hover:text-foreground hover:border-ring transition-colors text-sm"
               >
                 Cancelar
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="px-4 py-2 rounded-lg bg-[#017158] hover:bg-[#01a07e] text-white transition-colors font-['Nunito'] text-sm font-medium disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors text-sm font-medium disabled:opacity-50"
               >
                 {saving ? 'Salvando...' : 'Salvar'}
               </button>
@@ -656,22 +657,22 @@ acesse em: https://app.icravivalista.com.br/login`;
 
       {showRolesModal && rolesUser && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#2b2b2b] rounded-xl p-6 max-w-xl w-full shadow-2xl">
+          <div className="bg-card rounded-xl p-6 max-w-xl w-full shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-white font-['Nunito'] font-semibold text-lg">
+              <h3 className="text-foreground font-semibold text-lg">
                 Cargos de {rolesUser.username}
               </h3>
               <button
                 onClick={() => setShowRolesModal(false)}
-                className="text-white/40 hover:text-white transition-colors"
+                className="text-muted-foreground hover:text-foreground transition-colors"
               >
-                <span className="material-icons">close</span>
+                <XIcon aria-hidden className="size-5" />
               </button>
             </div>
 
             <div className="max-h-[50vh] overflow-y-auto space-y-2 pr-1">
               {activeRoles.length === 0 ? (
-                <div className="text-white/50 text-sm font-['Nunito']">Nenhum cargo ativo encontrado.</div>
+                <div className="text-muted-foreground text-sm">Nenhum cargo ativo encontrado.</div>
               ) : (
                 activeRoles.map((role) => {
                   const assigned = assignedRoleIds.includes(role.id);
@@ -679,21 +680,21 @@ acesse em: https://app.icravivalista.com.br/login`;
                   return (
                     <div
                       key={role.id}
-                      className="flex items-center justify-between gap-3 bg-[#1f1f1f] border border-white/10 rounded-lg px-3 py-2"
+                      className="flex items-center justify-between gap-3 bg-muted border border-border rounded-lg px-3 py-2"
                     >
                       <div>
-                        <div className="text-white font-['Nunito'] text-sm font-medium">{role.name}</div>
+                        <div className="text-foreground text-sm font-medium">{role.name}</div>
                         {role.description && (
-                          <div className="text-white/50 font-['Nunito'] text-xs">{role.description}</div>
+                          <div className="text-muted-foreground text-xs">{role.description}</div>
                         )}
                       </div>
                       <button
                         onClick={() => toggleRole(role.id, assigned)}
                         disabled={loading}
-                        className={`px-3 py-1.5 rounded-md text-xs font-['Nunito'] transition-colors ${
+                        className={`px-3 py-1.5 rounded-md text-xs transition-colors ${
                           assigned
-                            ? 'bg-red-500/15 text-red-300 hover:bg-red-500/25'
-                            : 'bg-[#017158]/15 text-[#20d3aa] hover:bg-[#017158]/25'
+                            ? 'bg-red-500/15 text-destructive hover:bg-red-500/25'
+                            : 'bg-accent text-brand hover:bg-accent'
                         } disabled:opacity-50`}
                       >
                         {loading ? 'Salvando...' : assigned ? 'Remover' : 'Atribuir'}
@@ -707,7 +708,7 @@ acesse em: https://app.icravivalista.com.br/login`;
             <div className="flex justify-end mt-5">
               <button
                 onClick={() => setShowRolesModal(false)}
-                className="px-4 py-2 rounded-lg border border-white/20 text-white/60 hover:text-white hover:border-white/40 transition-colors font-['Nunito'] text-sm"
+                className="px-4 py-2 rounded-lg border border-input text-muted-foreground hover:text-foreground hover:border-ring transition-colors text-sm"
               >
                 Fechar
               </button>
@@ -718,56 +719,56 @@ acesse em: https://app.icravivalista.com.br/login`;
 
       {showRolesManagerModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#2b2b2b] rounded-xl p-6 max-w-2xl w-full shadow-2xl">
+          <div className="bg-card rounded-xl p-6 max-w-2xl w-full shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-white font-['Nunito'] font-semibold text-lg">Gestão de Cargos</h3>
+              <h3 className="text-foreground font-semibold text-lg">Gestão de Cargos</h3>
               <button
                 onClick={() => setShowRolesManagerModal(false)}
-                className="text-white/40 hover:text-white transition-colors"
+                className="text-muted-foreground hover:text-foreground transition-colors"
               >
-                <span className="material-icons">close</span>
+                <XIcon aria-hidden className="size-5" />
               </button>
             </div>
 
             <div className="flex justify-end mb-3">
               <button
                 onClick={openAddRole}
-                className="flex items-center gap-2 px-3 py-2 bg-[#017158] hover:bg-[#01a07e] text-white rounded-lg transition-colors font-['Nunito'] text-sm"
+                className="flex items-center gap-2 px-3 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg transition-colors text-sm"
               >
-                <span className="material-icons text-[18px]">add</span>
+                <PlusIcon aria-hidden className="size-[18px]" />
                 Novo Cargo
               </button>
             </div>
 
             <div className="max-h-[52vh] overflow-y-auto space-y-2 pr-1">
               {roles.length === 0 ? (
-                <div className="text-white/50 text-sm font-['Nunito']">Nenhum cargo cadastrado.</div>
+                <div className="text-muted-foreground text-sm">Nenhum cargo cadastrado.</div>
               ) : (
                 roles.map((role) => (
                   <div
                     key={role.id}
-                    className="flex items-center justify-between gap-3 bg-[#1f1f1f] border border-white/10 rounded-lg px-3 py-2"
+                    className="flex items-center justify-between gap-3 bg-muted border border-border rounded-lg px-3 py-2"
                   >
                     <div>
-                      <div className="text-white font-['Nunito'] text-sm font-medium">{role.name}</div>
-                      <div className="text-white/50 font-['Nunito'] text-xs">
+                      <div className="text-foreground text-sm font-medium">{role.name}</div>
+                      <div className="text-muted-foreground text-xs">
                         Escopo mínimo: {scopeLabel(role.minimalScope)} | {role.active ? 'Ativo' : 'Inativo'}
                       </div>
                       {role.description && (
-                        <div className="text-white/40 font-['Nunito'] text-xs mt-0.5">{role.description}</div>
+                        <div className="text-muted-foreground text-xs mt-0.5">{role.description}</div>
                       )}
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => openEditRole(role)}
-                        className="px-3 py-1.5 rounded-md bg-[#017158]/15 text-[#20d3aa] hover:bg-[#017158]/25 transition-colors text-xs font-['Nunito']"
+                        className="px-3 py-1.5 rounded-md bg-accent text-brand hover:bg-accent transition-colors text-xs"
                       >
                         Editar
                       </button>
                       <button
                         onClick={() => handleDeleteRole(role)}
                         disabled={deletingRoleId === role.id}
-                        className="px-3 py-1.5 rounded-md bg-red-500/15 text-red-300 hover:bg-red-500/25 transition-colors text-xs font-['Nunito'] disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-md bg-red-500/15 text-destructive hover:bg-red-500/25 transition-colors text-xs disabled:opacity-50"
                       >
                         {deletingRoleId === role.id ? 'Excluindo...' : 'Excluir'}
                       </button>
@@ -780,7 +781,7 @@ acesse em: https://app.icravivalista.com.br/login`;
             <div className="flex justify-end mt-5">
               <button
                 onClick={() => setShowRolesManagerModal(false)}
-                className="px-4 py-2 rounded-lg border border-white/20 text-white/60 hover:text-white hover:border-white/40 transition-colors font-['Nunito'] text-sm"
+                className="px-4 py-2 rounded-lg border border-input text-muted-foreground hover:text-foreground hover:border-ring transition-colors text-sm"
               >
                 Fechar
               </button>
@@ -791,34 +792,34 @@ acesse em: https://app.icravivalista.com.br/login`;
 
       {showRoleFormModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[60] p-4">
-          <div className="bg-[#2b2b2b] rounded-xl p-6 max-w-md w-full shadow-2xl">
+          <div className="bg-card rounded-xl p-6 max-w-md w-full shadow-2xl">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-white font-['Nunito'] font-semibold text-lg">
+              <h3 className="text-foreground font-semibold text-lg">
                 {editRoleItem ? 'Editar Cargo' : 'Novo Cargo'}
               </h3>
-              <button onClick={() => setShowRoleFormModal(false)} className="text-white/40 hover:text-white transition-colors">
-                <span className="material-icons">close</span>
+              <button onClick={() => setShowRoleFormModal(false)} className="text-muted-foreground hover:text-foreground transition-colors">
+                <XIcon aria-hidden className="size-5" />
               </button>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Nome *</label>
+                <label className="text-foreground/80 text-sm block mb-1">Nome *</label>
                 <input
                   type="text"
                   value={roleForm.name}
                   onChange={(e) => setRoleForm((prev) => ({ ...prev, name: e.target.value }))}
-                  className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158]"
+                  className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
                   placeholder="Nome do cargo"
                 />
               </div>
 
               <div>
-                <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Escopo mínimo *</label>
+                <label className="text-foreground/80 text-sm block mb-1">Escopo mínimo *</label>
                 <select
                   value={roleForm.minimalScope}
                   onChange={(e) => setRoleForm((prev) => ({ ...prev, minimalScope: Number(e.target.value) }))}
-                  className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158]"
+                  className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
                 >
                   <option value={0}>Global</option>
                   <option value={1}>Federação</option>
@@ -827,22 +828,22 @@ acesse em: https://app.icravivalista.com.br/login`;
               </div>
 
               <div>
-                <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Descrição</label>
+                <label className="text-foreground/80 text-sm block mb-1">Descrição</label>
                 <textarea
                   value={roleForm.description}
                   onChange={(e) => setRoleForm((prev) => ({ ...prev, description: e.target.value }))}
                   rows={3}
-                  className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] resize-none"
+                  className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 resize-none"
                   placeholder="Descrição do cargo"
                 />
               </div>
 
-              <label className="flex items-center gap-2 text-white/70 text-sm font-['Nunito']">
+              <label className="flex items-center gap-2 text-foreground/80 text-sm">
                 <input
                   type="checkbox"
                   checked={roleForm.active}
                   onChange={(e) => setRoleForm((prev) => ({ ...prev, active: e.target.checked }))}
-                  className="accent-[#017158]"
+                  className="accent-primary"
                 />
                 Cargo ativo
               </label>
@@ -851,14 +852,14 @@ acesse em: https://app.icravivalista.com.br/login`;
             <div className="flex gap-3 justify-end mt-6">
               <button
                 onClick={() => setShowRoleFormModal(false)}
-                className="px-4 py-2 rounded-lg border border-white/20 text-white/60 hover:text-white hover:border-white/40 transition-colors font-['Nunito'] text-sm"
+                className="px-4 py-2 rounded-lg border border-input text-muted-foreground hover:text-foreground hover:border-ring transition-colors text-sm"
               >
                 Cancelar
               </button>
               <button
                 onClick={handleSaveRole}
                 disabled={savingRole}
-                className="px-4 py-2 rounded-lg bg-[#017158] hover:bg-[#01a07e] text-white transition-colors font-['Nunito'] text-sm font-medium disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors text-sm font-medium disabled:opacity-50"
               >
                 {savingRole ? 'Salvando...' : 'Salvar'}
               </button>

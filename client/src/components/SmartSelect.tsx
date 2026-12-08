@@ -154,7 +154,7 @@ export default function SmartSelect({
   return (
     <div className={`relative ${className}`}>
       {label && (
-        <label className="text-white/70 text-sm font-['Nunito'] block mb-1">
+        <label className="text-foreground/80 text-sm block mb-1">
           {label} {required && '*'}
         </label>
       )}
@@ -163,7 +163,7 @@ export default function SmartSelect({
           <button
             type="button"
             disabled={disabled}
-            className={`w-full text-left bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] ${
+            className={`w-full text-left bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 ${
               disabled ? 'opacity-50 cursor-not-allowed' : ''
             }`}
           >
@@ -196,10 +196,10 @@ export default function SmartSelect({
               onScroll={handleScroll}
             >
               {error ? (
-                <div className="px-4 py-2 text-red-400 text-sm">{error}</div>
+                <div className="px-4 py-2 text-destructive text-sm">{error}</div>
               ) : loading && items.length === 0 ? (
-                <div className="px-4 py-6 text-center text-white/60 text-sm">
-                  <div className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-[#017158] border-r-transparent"></div>
+                <div className="px-4 py-6 text-center text-muted-foreground text-sm">
+                  <div className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-primary border-r-transparent"></div>
                   <div className="mt-2">Carregando...</div>
                 </div>
               ) : items.length > 0 ? (
@@ -223,18 +223,18 @@ export default function SmartSelect({
                     </CommandItem>
                   ))}
                   {loading && (
-                    <div className="px-4 py-2 text-center text-white/60 text-sm">
-                      <span className="inline-block animate-spin rounded-full h-3 w-3 border-2 border-[#017158] border-r-transparent mr-2"></span>
+                    <div className="px-4 py-2 text-center text-muted-foreground text-sm">
+                      <span className="inline-block animate-spin rounded-full h-3 w-3 border-2 border-primary border-r-transparent mr-2"></span>
                       Carregando mais...
                     </div>
                   )}
                 </>
               ) : !loading && query.trim() ? (
-                <div className="px-4 py-6 text-center text-white/40 text-sm">
+                <div className="px-4 py-6 text-center text-muted-foreground text-sm">
                   Nenhum resultado encontrado.
                 </div>
               ) : !loading && !query.trim() ? (
-                <div className="px-4 py-6 text-center text-white/40 text-sm">
+                <div className="px-4 py-6 text-center text-muted-foreground text-sm">
                   {searchable ? 'Digite para buscar...' : 'Nenhum item disponível.'}
                 </div>
               ) : null}

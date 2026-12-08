@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ExternalLink as ExternalLinkIcon, X as XIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import CRUDTable, { Column } from '../components/CRUDTable';
 import SmartSelect from '../components/SmartSelect';
@@ -290,7 +291,7 @@ export default function Ministros() {
         <button
           type="button"
           onClick={() => setSelectedMinister(item)}
-          className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-['Nunito'] text-white/80 hover:border-[#017158] hover:text-white transition-colors"
+          className="rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-xs text-foreground hover:border-ring hover:text-foreground transition-colors"
         >
           Ver card
         </button>
@@ -323,17 +324,17 @@ export default function Ministros() {
   const topContent = (
     <div className="space-y-3">
       <div className="grid gap-3 md:grid-cols-3">
-        <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-          <p className="text-white/50 text-xs uppercase tracking-[0.2em] font-['Nunito']">Total</p>
-          <p className="text-white text-2xl font-['Nunito'] font-semibold">{coverageSummary.total}</p>
+        <div className="rounded-xl border border-border bg-muted/50 px-4 py-3">
+          <p className="text-muted-foreground text-xs uppercase tracking-[0.2em]">Total</p>
+          <p className="text-foreground text-2xl font-semibold">{coverageSummary.total}</p>
         </div>
         <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3">
-          <p className="text-emerald-200 text-xs uppercase tracking-[0.2em] font-['Nunito']">Segurados / elegíveis</p>
-          <p className="text-white text-2xl font-['Nunito'] font-semibold">{coverageSummary.covered}</p>
+          <p className="text-emerald-200 text-xs uppercase tracking-[0.2em]">Segurados / elegíveis</p>
+          <p className="text-foreground text-2xl font-semibold">{coverageSummary.covered}</p>
         </div>
         <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3">
-          <p className="text-rose-200 text-xs uppercase tracking-[0.2em] font-['Nunito']">Não segurados</p>
-          <p className="text-white text-2xl font-['Nunito'] font-semibold">{coverageSummary.uncovered}</p>
+          <p className="text-rose-200 text-xs uppercase tracking-[0.2em]">Não segurados</p>
+          <p className="text-foreground text-2xl font-semibold">{coverageSummary.uncovered}</p>
         </div>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
@@ -371,24 +372,24 @@ export default function Ministros() {
   const ministerCard = selectedMinister ? (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="min-h-full flex items-start justify-center p-4">
-        <div className="w-full max-w-2xl rounded-3xl border border-white/10 bg-[#202020] shadow-2xl my-4 max-h-[calc(100vh-2rem)] overflow-y-auto">
-          <div className="flex items-center justify-between border-b border-white/10 px-6 py-4 sticky top-0 bg-[#202020] rounded-t-3xl z-10">
+        <div className="w-full max-w-2xl rounded-xl border border-border bg-muted shadow-2xl my-4 max-h-[calc(100vh-2rem)] overflow-y-auto">
+          <div className="flex items-center justify-between border-b border-border px-6 py-4 sticky top-0 bg-muted rounded-t-3xl z-10">
             <div>
-              <p className="text-white/50 text-xs uppercase tracking-[0.2em] font-['Nunito']">Card do ministro</p>
-              <h3 className="text-white text-2xl font-['Nunito'] font-semibold">{selectedMinister.memberName || 'Ministro'}</h3>
+              <p className="text-muted-foreground text-xs uppercase tracking-[0.2em]">Card do ministro</p>
+              <h3 className="text-foreground text-2xl font-semibold">{selectedMinister.memberName || 'Ministro'}</h3>
             </div>
-            <button onClick={() => setSelectedMinister(null)} className="text-white/50 hover:text-white transition-colors">
-              <span className="material-icons">close</span>
+            <button onClick={() => setSelectedMinister(null)} className="text-muted-foreground hover:text-foreground transition-colors">
+              <XIcon aria-hidden className="size-5" />
             </button>
           </div>
 
           <div className="grid gap-4 px-6 py-6 md:grid-cols-[1.2fr_0.8fr]">
             <div className="space-y-4">
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+              <div className="rounded-2xl border border-border bg-muted/50 p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-white/50 text-xs uppercase tracking-[0.2em] font-['Nunito']">Status</p>
-                    <p className="text-white text-lg font-['Nunito']">{getMinisterCoverageLabel(selectedMinister)}</p>
+                    <p className="text-muted-foreground text-xs uppercase tracking-[0.2em]">Status</p>
+                    <p className="text-foreground text-lg">{getMinisterCoverageLabel(selectedMinister)}</p>
                   </div>
                   <span className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium ${getMinisterCoverageBadgeClass(selectedMinister)}`}>
                     {getMinisterCoverageLabel(selectedMinister)}
@@ -406,7 +407,7 @@ export default function Ministros() {
               </div>
             </div>
 
-            <div className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="space-y-3 rounded-2xl border border-border bg-muted/50 p-4">
               <InfoTile label="Igreja" value={selectedMinister.churchMemberName || '-'} compact />
               <InfoTile label="Federação" value={selectedMinister.federationMemberName || '-'} compact />
               <InfoTile label="Ordenação Presbítero" value={formatDateOnly(selectedMinister.presbiterOrdinationDate)} compact />
@@ -422,9 +423,9 @@ export default function Ministros() {
 
   function InfoTile({ label, value, compact = false }: { label: string; value: string; compact?: boolean }) {
     return (
-      <div className={`rounded-xl border border-white/10 ${compact ? 'bg-black/10 px-3 py-2' : 'bg-black/10 p-4'}`}>
-        <p className="text-white/45 text-[11px] uppercase tracking-[0.2em] font-['Nunito']">{label}</p>
-        <p className={`text-white ${compact ? 'text-sm' : 'text-base'} font-['Nunito'] break-words`}>{value}</p>
+      <div className={`rounded-xl border border-border ${compact ? 'bg-black/10 px-3 py-2' : 'bg-black/10 p-4'}`}>
+        <p className="text-muted-foreground text-[11px] uppercase tracking-[0.2em]">{label}</p>
+        <p className={`text-foreground ${compact ? 'text-sm' : 'text-base'} break-words`}>{value}</p>
       </div>
     );
   }
@@ -461,13 +462,13 @@ export default function Ministros() {
 
       {showModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#2b2b2b] rounded-xl p-6 max-w-lg w-full shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-card rounded-xl p-6 max-w-lg w-full shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-white font-['Nunito'] font-semibold text-lg">
+              <h3 className="text-foreground font-semibold text-lg">
                 {editItem ? 'Editar Ministro' : 'Novo Ministro'}
               </h3>
-              <button onClick={() => setShowModal(false)} className="text-white/40 hover:text-white transition-colors">
-                <span className="material-icons">close</span>
+              <button onClick={() => setShowModal(false)} className="text-muted-foreground hover:text-foreground transition-colors">
+                <XIcon aria-hidden className="size-5" />
               </button>
             </div>
 
@@ -490,7 +491,7 @@ export default function Ministros() {
                   required
                 />
                 <div>
-                  <label className="text-white/70 text-sm font-['Nunito'] block mb-1">CPF</label>
+                  <label className="text-foreground/80 text-sm block mb-1">CPF</label>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -498,57 +499,57 @@ export default function Ministros() {
                     maxLength={14}
                     value={formatCPF(form.cpf)}
                     onChange={e => setF('cpf', normalizeCPF(e.target.value))}
-                    className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158]"
+                    className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
                     placeholder="000.000.000-00"
                   />
-                  <a href={RECEITA_CPF_URL} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-[#4fd6b5] hover:text-white">
-                    <span className="material-icons text-sm">open_in_new</span> Consultar CPF na Receita Federal
+                  <a href={RECEITA_CPF_URL} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-brand hover:text-foreground">
+                    <ExternalLinkIcon aria-hidden className="size-4" /> Consultar CPF na Receita Federal
                   </a>
                 </div>
                 <div className="col-span-2">
-                  <label className="text-white/70 text-sm font-['Nunito'] block mb-1">E-mail</label>
+                  <label className="text-foreground/80 text-sm block mb-1">E-mail</label>
                   <input type="email" value={form.email} onChange={e => setF('email', e.target.value)}
-                    className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158]"
+                    className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
                     placeholder="email@exemplo.com" />
                 </div>
                 <div>
-                  <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Validade Carteira</label>
+                  <label className="text-foreground/80 text-sm block mb-1">Validade Carteira</label>
                   <div className="flex gap-2">
                     <input 
                       type="date" 
                       value={form.cardValidity} 
                       onChange={e => setF('cardValidity', e.target.value)}
-                      className="flex-1 bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158]" 
+                      className="flex-1 bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40" 
                     />
                     <button
                       type="button"
                       onClick={handleCardValidityPaste}
-                      className="px-3 py-2.5 bg-[#1c1c1c] border border-white/20 rounded-lg hover:border-[#017158] shrink-0"
+                      className="px-3 py-2.5 bg-background border border-input rounded-lg hover:border-ring shrink-0"
                       title="Colar data"
                     >
-                      <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m0 0V3a2 2 0 00-2-2h-2a2 2 0 00-2 2v2z" />
                       </svg>
                     </button>
                   </div>
                 </div>
                 <div>
-                  <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Ordenação Presbítero</label>
+                  <label className="text-foreground/80 text-sm block mb-1">Ordenação Presbítero</label>
                   <div className="flex gap-2">
                     <input 
                       type="date" 
                       max={todayDate} 
                       value={form.presbiterOrdinationDate} 
                       onChange={e => setF('presbiterOrdinationDate', e.target.value)}
-                      className="flex-1 bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158]" 
+                      className="flex-1 bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40" 
                     />
                     <button
                       type="button"
                       onClick={handlePresbiterPaste}
-                      className="px-3 py-2.5 bg-[#1c1c1c] border border-white/20 rounded-lg hover:border-[#017158] shrink-0"
+                      className="px-3 py-2.5 bg-background border border-input rounded-lg hover:border-ring shrink-0"
                       title="Colar data"
                     >
-                      <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m0 0V3a2 2 0 00-2-2h-2a2 2 0 00-2 2v2z" />
                       </svg>
                     </button>
@@ -556,22 +557,22 @@ export default function Ministros() {
                 </div>
                 {!isSelectedMemberPresbitero && (
                   <div>
-                    <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Ordenação a Pastor</label>
+                    <label className="text-foreground/80 text-sm block mb-1">Ordenação a Pastor</label>
                     <div className="flex gap-2">
                       <input 
                         type="date" 
                         max={todayDate} 
                         value={form.ministerOrdinationDate} 
                         onChange={e => setF('ministerOrdinationDate', e.target.value)}
-                        className="flex-1 bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158]" 
+                        className="flex-1 bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40" 
                       />
                       <button
                         type="button"
                         onClick={handlePastorPaste}
-                        className="px-3 py-2.5 bg-[#1c1c1c] border border-white/20 rounded-lg hover:border-[#017158] shrink-0"
+                        className="px-3 py-2.5 bg-background border border-input rounded-lg hover:border-ring shrink-0"
                         title="Colar data"
                       >
-                        <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="w-4 h-4 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m0 0V3a2 2 0 00-2-2h-2a2 2 0 00-2 2v2z" />
                         </svg>
                       </button>
@@ -580,15 +581,15 @@ export default function Ministros() {
 
                 )}
   <div className="col-span-2">
-    <label className="flex items-center gap-3 rounded-lg border border-white/10 p-3 cursor-pointer">
+    <label className="flex items-center gap-3 rounded-lg border border-border p-3 cursor-pointer">
       <input
         type="checkbox"
         checked={insurance}
         onChange={(e) => setInsurance(e.target.checked)}
-        className="h-4 w-4 accent-[#017158]"
+        className="h-4 w-4 accent-primary"
       />
 
-      <span className="text-white font-['Nunito']">
+      <span className="text-foreground">
         Segurado
       </span>
     </label>
@@ -596,19 +597,19 @@ export default function Ministros() {
 
               </div>
 
-              <div className="border-t border-white/10 pt-4">
-                <p className="text-white/50 text-xs font-['Nunito'] mb-3 uppercase tracking-wider">Endereço</p>
+              <div className="border-t border-border pt-4">
+                <p className="text-muted-foreground text-xs mb-3">Endereço</p>
                 <AddressFormFields value={form} onChange={setAddress} required />
               </div>
             </div>
 
             <div className="flex gap-3 justify-end mt-6">
               <button onClick={() => setShowModal(false)}
-                className="px-4 py-2 rounded-lg border border-white/20 text-white/60 hover:text-white hover:border-white/40 transition-colors font-['Nunito'] text-sm">
+                className="px-4 py-2 rounded-lg border border-input text-muted-foreground hover:text-foreground hover:border-ring transition-colors text-sm">
                 Cancelar
               </button>
               <button onClick={handleSave} disabled={saving}
-                className="px-4 py-2 rounded-lg bg-[#017158] hover:bg-[#01a07e] text-white transition-colors font-['Nunito'] text-sm font-medium disabled:opacity-50">
+                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors text-sm font-medium disabled:opacity-50">
                 {saving ? 'Salvando...' : 'Salvar'}
               </button>
             </div>

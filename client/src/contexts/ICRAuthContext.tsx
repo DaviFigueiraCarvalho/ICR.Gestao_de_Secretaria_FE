@@ -1,5 +1,14 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useState, useEffect, ReactNode } from 'react';
 import { API_BASE } from '../lib/api-config';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '../components/ui/alert-dialog';
+import { Button } from '../components/ui/button';
 
 interface ICRUser {
   id: number;
@@ -17,8 +26,9 @@ interface ICRAuthContextType {
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (username: string, password: string) => Promise<void>;
+  login: (username: string, password: string, rememberMe?: boolean) => Promise<void>;
   logout: () => void;
+  expireSession: () => void;
   error: string | null;
 }
 
@@ -273,20 +283,113 @@ const enrichAuthenticatedUser = async (userInfo: ICRUser, authToken: string): Pr
   return enrichUserChurchContext(withDirectory, authToken);
 };
 
+// "Lembre de mim": sessão em localStorage (persiste); senão sessionStorage (some ao fechar o navegador)
+const AUTH_KEYS = ['icr_token', 'icr_user', 'icr_refresh'] as const;
+
+const activeStorage = (): Storage =>
+  localStorage.getItem('icr_token') ? localStorage : sessionStorage;
+
+const clearAuthStorage = () =>
+  AUTH_KEYS.forEach((key) => {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  });
+
+const jwtExpMs = (jwt: string): number | null => {
+  try {
+    const base64 = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const { exp } = JSON.parse(atob(base64));
+    return typeof exp === 'number' ? exp * 1000 : null;
+  } catch {
+    return null;
+  }
+};
+
+const isJwtExpired = (jwt: string): boolean => {
+  const exp = jwtExpMs(jwt);
+  return exp !== null && exp <= Date.now();
+};
+
+// Troca o refresh token ("lembre de mim") por uma nova sessão de 2h. Null se falhar.
+const requestRefresh = async (): Promise<{ token: string; refreshToken?: string; data: unknown } | null> => {
+  const refreshToken = localStorage.getItem('icr_refresh');
+  if (!refreshToken) return null;
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+    });
+    if (res.status === 401) localStorage.removeItem('icr_refresh'); // só descarta se o servidor recusou
+    if (!res.ok) return null;
+    const data = await res.json();
+    const token = typeof data?.token === 'string' ? data.token.replace(/^Bearer\s+/i, '') : null;
+    return token ? { token, refreshToken: data.refreshToken, data } : null;
+  } catch {
+    return null;
+  }
+};
+
 export function ICRAuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<ICRUser | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
+
+  const logout = () => {
+    setUser(null);
+    setToken(null);
+    setSessionExpired(false);
+    clearAuthStorage();
+  };
+
+  // Renova a sessão; false se não há refresh token ou ele foi recusado
+  const refreshSession = async (): Promise<boolean> => {
+    const result = await requestRefresh();
+    if (!result) return false;
+    localStorage.setItem('icr_token', result.token);
+    if (result.refreshToken) localStorage.setItem('icr_refresh', result.refreshToken);
+    setToken(result.token);
+    setSessionExpired(false);
+    return true;
+  };
+
+  // Avisa quando a sessão de 2h acaba
+  useEffect(() => {
+    const exp = token ? jwtExpMs(token) : null;
+    if (!exp) return;
+    const timer = setTimeout(() => setSessionExpired(true), Math.max(exp - Date.now(), 0));
+    return () => clearTimeout(timer);
+  }, [token]);
 
   useEffect(() => {
-    const savedToken = localStorage.getItem('icr_token');
-    const savedUser = localStorage.getItem('icr_user');
-    if (!savedToken || !savedUser) {
-      setIsLoading(false);
-      return;
-    }
+    (async () => {
+      let store = activeStorage();
+      let savedToken = store.getItem('icr_token');
+      let savedUser = store.getItem('icr_user');
+      if ((!savedToken || isJwtExpired(savedToken)) && localStorage.getItem('icr_refresh')) {
+        // Reabriu a página com a sessão vencida: login automático via refresh token
+        const result = await requestRefresh();
+        if (result) {
+          store = localStorage;
+          savedToken = result.token;
+          savedUser = savedUser ?? JSON.stringify(extractUserFromLoginResponse(result.data, 'usuario'));
+          localStorage.setItem('icr_token', result.token);
+          localStorage.setItem('icr_user', savedUser);
+          if (result.refreshToken) localStorage.setItem('icr_refresh', result.refreshToken);
+        }
+      }
+      if (!savedToken || !savedUser || isJwtExpired(savedToken)) {
+        ['icr_token', 'icr_user'].forEach((k) => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
+        setIsLoading(false);
+        return;
+      }
+      restore(store, savedToken, savedUser);
+    })();
+  }, []);
 
+  const restore = (store: Storage, savedToken: string, savedUser: string) => {
     setToken(savedToken);
 
     try {
@@ -296,16 +399,16 @@ export function ICRAuthProvider({ children }: { children: ReactNode }) {
       enrichAuthenticatedUser(parsedUser, savedToken)
         .then((resolvedUser) => {
           setUser(resolvedUser);
-          localStorage.setItem('icr_user', JSON.stringify(resolvedUser));
+          store.setItem('icr_user', JSON.stringify(resolvedUser));
         })
         .finally(() => setIsLoading(false));
     } catch {
       setUser(null);
       setIsLoading(false);
     }
-  }, []);
+  };
 
-  const login = async (username: string, password: string) => {
+  const login = async (username: string, password: string, rememberMe = false) => {
     setIsLoading(true);
     setError(null);
     try {
@@ -313,7 +416,7 @@ export function ICRAuthProvider({ children }: { children: ReactNode }) {
       const response = await fetch(`${API_BASE}/api/v1/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username, password, rememberMe }),
       });
 
       if (!response.ok) {
@@ -356,8 +459,14 @@ export function ICRAuthProvider({ children }: { children: ReactNode }) {
 
       setToken(authToken);
       setUser(enrichedUserInfo);
-      localStorage.setItem('icr_token', authToken);
-      localStorage.setItem('icr_user', JSON.stringify(enrichedUserInfo));
+      clearAuthStorage();
+      const store = rememberMe ? localStorage : sessionStorage;
+      store.setItem('icr_token', authToken);
+      store.setItem('icr_user', JSON.stringify(enrichedUserInfo));
+      if (rememberMe && typeof data?.refreshToken === 'string') {
+        localStorage.setItem('icr_refresh', data.refreshToken);
+      }
+      setSessionExpired(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao fazer login');
       throw err;
@@ -366,12 +475,8 @@ export function ICRAuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const logout = () => {
-    setUser(null);
-    setToken(null);
-    localStorage.removeItem('icr_token');
-    localStorage.removeItem('icr_user');
-  };
+  const expireSession = useCallback(() => setSessionExpired(true), []);
+  const canRefresh = !!localStorage.getItem('icr_refresh');
 
   return (
     <ICRAuthContext.Provider value={{
@@ -381,9 +486,34 @@ export function ICRAuthProvider({ children }: { children: ReactNode }) {
       isLoading,
       login,
       logout,
+      expireSession,
       error,
     }}>
       {children}
+      <AlertDialog open={sessionExpired && !!token}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sessão expirada</AlertDialogTitle>
+            <AlertDialogDescription>
+              {canRefresh
+                ? 'Sua sessão de 2 horas terminou. Recarregue para continuar conectado ou saia.'
+                : 'Sua sessão de 2 horas terminou. Saia e entre novamente.'}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <Button variant="outline" onClick={logout}>Sair</Button>
+            {canRefresh && (
+              <Button
+                onClick={async () => {
+                  if (!(await refreshSession())) logout();
+                }}
+              >
+                Recarregar
+              </Button>
+            )}
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </ICRAuthContext.Provider>
   );
 }

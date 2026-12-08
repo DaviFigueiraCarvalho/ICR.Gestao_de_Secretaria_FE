@@ -132,67 +132,67 @@ export default function Profile() {
   return (
     <ICRLayout title="Perfil">
       <div className="space-y-6">
-        <div className="bg-[#2b2b2b] rounded-xl border border-white/10 p-5">
-          <h3 className="text-white text-base font-['Nunito'] font-semibold mb-4">Dados da Conta</h3>
+        <div className="bg-card rounded-xl border border-border p-5">
+          <h3 className="text-foreground text-base font-semibold mb-4">Dados da Conta</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Usuário</label>
+              <label className="text-foreground/80 text-sm block mb-1">Usuário</label>
               <input
                 value={user?.username ?? '-'}
                 disabled
-                className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-3 py-2 text-white/90 font-['Nunito']"
+                className="w-full bg-background border border-input rounded-lg px-3 py-2 text-foreground"
               />
             </div>
             <div>
-              <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Nome vinculado</label>
+              <label className="text-foreground/80 text-sm block mb-1">Nome vinculado</label>
               <input
                 value={user?.memberName ?? '-'}
                 disabled
-                className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-3 py-2 text-white/90 font-['Nunito']"
+                className="w-full bg-background border border-input rounded-lg px-3 py-2 text-foreground"
               />
             </div>
           </div>
-          <p className="text-white/50 text-xs mt-3 font-['Nunito']">
+          <p className="text-muted-foreground text-xs mt-3">
             Para alterar nome de membro ou vínculos administrativos, use as telas de gestão.
           </p>
         </div>
 
-        <div className="bg-[#2b2b2b] rounded-xl border border-white/10 p-5">
-          <h3 className="text-white text-base font-['Nunito'] font-semibold mb-4">Segurança</h3>
+        <div className="bg-card rounded-xl border border-border p-5">
+          <h3 className="text-foreground text-base font-semibold mb-4">Segurança</h3>
           <form className="space-y-4" onSubmit={handleChangePassword}>
             <div>
-              <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Senha atual</label>
+              <label className="text-foreground/80 text-sm block mb-1">Senha atual</label>
               <input
                 type="password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 autoComplete="current-password"
-                className="w-full md:w-[420px] bg-[#1c1c1c] border border-white/20 rounded-lg px-3 py-2 text-white font-['Nunito'] focus:outline-none focus:border-[#017158]"
+                className="w-full md:w-[420px] bg-background border border-input rounded-lg px-3 py-2 text-foreground focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
                 required
               />
             </div>
 
             <div>
-              <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Nova senha</label>
+              <label className="text-foreground/80 text-sm block mb-1">Nova senha</label>
               <input
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 autoComplete="new-password"
-                className="w-full md:w-[420px] bg-[#1c1c1c] border border-white/20 rounded-lg px-3 py-2 text-white font-['Nunito'] focus:outline-none focus:border-[#017158]"
+                className="w-full md:w-[420px] bg-background border border-input rounded-lg px-3 py-2 text-foreground focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
                 required
                 minLength={6}
               />
             </div>
 
             <div>
-              <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Confirmar nova senha</label>
+              <label className="text-foreground/80 text-sm block mb-1">Confirmar nova senha</label>
               <input
                 type="password"
                 value={confirmNewPassword}
                 onChange={(e) => setConfirmNewPassword(e.target.value)}
                 autoComplete="new-password"
-                className="w-full md:w-[420px] bg-[#1c1c1c] border border-white/20 rounded-lg px-3 py-2 text-white font-['Nunito'] focus:outline-none focus:border-[#017158]"
+                className="w-full md:w-[420px] bg-background border border-input rounded-lg px-3 py-2 text-foreground focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
                 required
                 minLength={6}
               />
@@ -202,7 +202,7 @@ export default function Profile() {
               <button
                 type="submit"
                 disabled={!canSubmit || isSavingPassword}
-                className="px-4 py-2 rounded-lg bg-[#017158] hover:bg-[#015a47] text-white transition-colors font-['Nunito'] text-sm font-medium disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors text-sm font-medium disabled:opacity-50"
               >
                 {isSavingPassword ? 'Salvando...' : 'Atualizar Senha'}
               </button>

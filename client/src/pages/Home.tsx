@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { CircleAlert as CircleAlertIcon, Filter as FilterIcon, LayoutDashboard as LayoutDashboardIcon, RefreshCw as RefreshCwIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import DashboardSummaryCard from '../components/DashboardSummaryCard';
 import SmartSelect, { SmartSelectOption } from '../components/SmartSelect';
@@ -189,9 +190,9 @@ export default function Home() {
     return (
       <ICRLayout>
         <div className="flex items-center justify-center h-64">
-          <div className="flex flex-col items-center gap-3">
-            <span className="material-icons animate-spin text-[#017158] text-4xl">refresh</span>
-            <p className="text-white/60 font-['Nunito']">Carregando dashboard...</p>
+          <div role="status" className="flex flex-col items-center gap-3">
+            <RefreshCwIcon aria-hidden className="size-6 animate-spin motion-reduce:animate-none text-brand" />
+            <p className="text-muted-foreground">Carregando painel…</p>
           </div>
         </div>
       </ICRLayout>
@@ -211,9 +212,9 @@ export default function Home() {
       <ICRLayout>
         <div className="flex items-center justify-center h-64">
           <div className="flex flex-col items-center gap-3 text-center">
-            <span className="material-icons text-red-400 text-4xl">error_outline</span>
-            <p className="text-white/60 font-['Nunito']">{dashboard.error}</p>
-            <p className="text-white/40 text-sm font-['Nunito']">Verifique sua conexão com a API</p>
+            <CircleAlertIcon aria-hidden className="size-10 text-destructive" />
+            <p className="text-muted-foreground">{dashboard.error}</p>
+            <p className="text-muted-foreground text-sm">Verifique sua conexão com a API</p>
           </div>
         </div>
       </ICRLayout>
@@ -246,26 +247,24 @@ export default function Home() {
   return (
     <ICRLayout>
       <div className="space-y-6">
-        <div className={`${isLight ? 'bg-white border border-[#cfe4dc] shadow-[0_8px_24px_rgba(1,113,88,0.08)]' : 'bg-[#2b2b2b]'} rounded-[33px] px-6 py-5 text-center`}>
-          <h2 className={`${isLight ? 'text-[#0f5f4d]' : 'text-white'} text-2xl font-['Nunito'] font-semibold`}>
-            {selectedScopeLabel}
-          </h2>
-        </div>
+        <h2 className="text-foreground text-2xl font-semibold text-center lg:text-left">
+          {selectedScopeLabel}
+        </h2>
 
         {scopeLevel !== 'local' && (
-          <div className={`${isLight ? 'bg-white border border-[#cfe4dc]' : 'bg-[#2b2b2b]'} rounded-[28px] px-5 py-5 space-y-4`}>
+          <div className={`${isLight ? 'bg-card border border-border' : 'bg-card'} rounded-xl px-5 py-5 space-y-4`}>
             <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
               <div>
-                <h2 className={`${isLight ? 'text-[#0f5f4d]' : 'text-white'} text-xl font-['Nunito'] font-semibold`}>
+                <h2 className={`text-foreground text-xl font-semibold`}>
                   Filtro do dashboard
                 </h2>
-                <p className={`${isLight ? 'text-[#35695d]' : 'text-white/50'} text-sm font-['Nunito']`}>
+                <p className={`text-muted-foreground text-sm`}>
                   Uma única visão por vez. Troque o escopo e o filtro contextual abaixo se alinham automaticamente.
                 </p>
               </div>
               <Badge
                 variant="outline"
-                className={`${isLight ? 'border-[#017158]/30 text-[#0f5f4d]' : 'border-white/20 text-white/80'} w-fit`}
+                className={`${isLight ? 'border-primary/30 text-foreground' : 'border-input text-foreground'} w-fit`}
               >
                 Visão atual: {selectedScopeLabel}
               </Badge>
@@ -308,7 +307,7 @@ export default function Home() {
             </div>
 
             {scopeNote && (
-              <p className={`${isLight ? 'text-[#4b756b]' : 'text-white/50'} text-xs font-['Nunito']`}>
+              <p className={`text-muted-foreground text-xs`}>
                 {scopeNote}
               </p>
             )}
@@ -336,9 +335,9 @@ export default function Home() {
         </div>
 
         {showViewPrompt ? (
-          <div className={`${isLight ? 'bg-white border border-[#cfe4dc]' : 'bg-[#2b2b2b]'} rounded-[33px] px-6 py-10 text-center`}>
-            <span className="material-icons text-white/30 text-5xl mb-3 block">filter_alt</span>
-            <p className="text-white/50 font-['Nunito']">Selecione uma federação, área ou igreja para carregar a visão correspondente.</p>
+          <div className={`${isLight ? 'bg-card border border-border' : 'bg-card'} rounded-xl px-6 py-10 text-center`}>
+            <FilterIcon aria-hidden className="size-12 text-muted-foreground mb-3 block" />
+            <p className="text-muted-foreground">Selecione uma federação, área ou igreja para carregar a visão correspondente.</p>
           </div>
         ) : (
           visibleSections.map((section) => (
@@ -346,21 +345,21 @@ export default function Home() {
               key={section.title}
               className={`${
                 isLight
-                  ? 'bg-white border border-[#cfe4dc] shadow-[0_8px_24px_rgba(1,113,88,0.08)]'
-                  : 'bg-[#2b2b2b]'
-              } rounded-[33px] px-6 py-5`}
+                  ? 'bg-card border border-border '
+                  : 'bg-card'
+              } rounded-xl px-6 py-5`}
             >
-              <h2 className={`${isLight ? 'text-[#0f5f4d]' : 'text-white'} text-2xl font-['Nunito'] text-center mb-4`}>
+              <h2 className={`text-foreground text-2xl text-center mb-4`}>
                 {section.title}
               </h2>
               <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${section.cards.length}, 1fr)` }}>
                 {section.cards.map((card) => (
                   <div
                     key={card.label}
-                    className={`${isLight ? 'bg-[#017158] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]' : 'bg-[#017158]'} rounded-[18px] p-4 text-white`}
+                    className={`${isLight ? 'bg-primary shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]' : 'bg-primary'} rounded-lg p-4 text-primary-foreground`}
                   >
-                    <div className="text-lg font-['Nunito'] leading-tight mb-2">{card.label}</div>
-                    <div className="text-5xl font-['Nunito'] font-bold">{formatNumber(card.value)}</div>
+                    <div className="text-lg leading-tight mb-2">{card.label}</div>
+                    <div className="text-5xl font-bold">{formatNumber(card.value)}</div>
                   </div>
                 ))}
               </div>
@@ -369,9 +368,9 @@ export default function Home() {
         )}
 
         {!showViewPrompt && visibleSections.length === 0 && !isLoading && (
-          <div className={`${isLight ? 'bg-white border border-[#cfe4dc]' : 'bg-[#2b2b2b]'} rounded-[33px] px-6 py-10 text-center`}>
-            <span className="material-icons text-white/30 text-5xl mb-3 block">dashboard</span>
-            <p className="text-white/50 font-['Nunito']">Nenhum dado disponível no momento</p>
+          <div className={`${isLight ? 'bg-card border border-border' : 'bg-card'} rounded-xl px-6 py-10 text-center`}>
+            <LayoutDashboardIcon aria-hidden className="size-12 text-muted-foreground mb-3 block" />
+            <p className="text-muted-foreground">Nenhum dado disponível no momento</p>
           </div>
         )}
       </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { RefreshCw as RefreshCwIcon } from 'lucide-react';
 import { useICRAuth } from '../contexts/ICRAuthContext';
 import { useLocation } from 'wouter';
 import { toast } from 'sonner';
@@ -9,6 +10,7 @@ const ICR_LOGO = icrLogo;
 export default function Login() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { login, isAuthenticated, isLoading: authLoading } = useICRAuth();
   const [, navigate] = useLocation();
@@ -28,7 +30,7 @@ export default function Login() {
     }
     setIsLoading(true);
     try {
-      await login(username, password);
+      await login(username, password, rememberMe);
       toast.success('Login realizado com sucesso!');
       // Navegação controlada pelo useEffect quando isAuthenticated se torna true
     } catch (err) {
@@ -39,25 +41,25 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#1c1c1c] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="flex flex-col items-center mb-8">
           <img src={ICR_LOGO} alt="ICR Logo" className="w-32 h-32 object-contain mb-4" />
-          <p className="text-white/50 text-xs font-['Nunito'] text-center mt-1">
+          <p className="text-muted-foreground text-xs text-center mt-1">
             FEDERAÇÃO<br />IGREJA CRISTÃ REFORMADA AVIVALISTA DO BRASIL
           </p>
         </div>
 
         {/* Login form */}
-        <div className="bg-[#2b2b2b] rounded-2xl p-8">
-          <h2 className="text-white text-xl font-['Nunito'] font-semibold mb-6 text-center">
+        <div className="bg-card rounded-2xl p-8">
+          <h2 className="text-foreground text-xl font-semibold mb-6 text-center">
             Sistema de Gestão de Secretaria
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-white/70 text-sm font-['Nunito'] block mb-1">
+              <label className="text-foreground/80 text-sm block mb-1">
                 Usuário
               </label>
               <input
@@ -65,13 +67,13 @@ export default function Login() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Digite seu usuário"
-                className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-3 text-white font-['Nunito'] focus:outline-none focus:border-[#017158] transition-colors"
+                className="w-full bg-background border border-input rounded-lg px-4 py-3 text-foreground focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 transition-colors"
                 disabled={isLoading}
               />
             </div>
 
             <div>
-              <label className="text-white/70 text-sm font-['Nunito'] block mb-1">
+              <label className="text-foreground/80 text-sm block mb-1">
                 Senha
               </label>
               <input
@@ -79,19 +81,30 @@ export default function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Digite sua senha"
-                className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-3 text-white font-['Nunito'] focus:outline-none focus:border-[#017158] transition-colors"
+                className="w-full bg-background border border-input rounded-lg px-4 py-3 text-foreground focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 transition-colors"
                 disabled={isLoading}
               />
             </div>
 
+            <label className="flex items-center gap-2 text-foreground/80 text-sm cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                disabled={isLoading}
+                className="accent-primary w-4 h-4"
+              />
+              Lembre de mim
+            </label>
+
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-[#017158] hover:bg-[#01a07e] text-white font-['Nunito'] font-semibold py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-2"
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-2"
             >
               {isLoading ? (
                 <span className="flex items-center justify-center gap-2">
-                  <span className="material-icons animate-spin text-[18px]">refresh</span>
+                  <RefreshCwIcon aria-hidden className="size-[18px] animate-spin" />
                   Entrando...
                 </span>
               ) : (
@@ -101,7 +114,7 @@ export default function Login() {
           </form>
         </div>
 
-        <p className="text-white/30 text-xs text-center mt-6 font-['Nunito']">
+        <p className="text-muted-foreground text-xs text-center mt-6">
           © 2025 ICR - Sistema de Gestão de Secretaria
         </p>
       </div>

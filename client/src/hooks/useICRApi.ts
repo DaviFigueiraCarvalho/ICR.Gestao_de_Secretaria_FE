@@ -23,7 +23,7 @@ function normalizeApiPath(path: string): string {
 }
 
 export function useICRApi() {
-  const { token, logout } = useICRAuth();
+  const { token, expireSession } = useICRAuth();
 
   const fetchApi = useCallback(async <T>(path: string, options?: RequestInit): Promise<T> => {
     const normalizedPath = normalizeApiPath(path);
@@ -43,7 +43,7 @@ export function useICRApi() {
     });
 
     if (response.status === 401) {
-      logout();
+      if (token) expireSession(); // sem token: requisição anterior ao login pronto, não é expiração
       throw new Error('Sessão expirada. Faça login novamente.');
     }
 
@@ -69,7 +69,7 @@ export function useICRApi() {
     const text = await response.text();
     if (!text) return {} as T;
     return JSON.parse(text) as T;
-  }, [logout, token]);
+  }, [expireSession, token]);
 
   return { fetchApi };
 }
