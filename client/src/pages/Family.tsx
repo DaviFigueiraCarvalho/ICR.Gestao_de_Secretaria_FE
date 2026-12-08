@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRealtimeRefresh } from '../contexts/RealtimeContext';
 import { ExternalLink as ExternalLinkIcon, X as XIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import CRUDTable, { Column } from '../components/CRUDTable';
@@ -399,6 +400,8 @@ export default function Familias() {
       }
     }
   }, [familiesEndpoint, fetchApi, nextFamiliesEndpoint, page, pageSize]);
+
+  useRealtimeRefresh(['families', 'members'], () => { void loadFamilies(); });
 
   useEffect(() => {
     void loadFamilies();

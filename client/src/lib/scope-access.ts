@@ -89,7 +89,7 @@ const FEDERATION_ONLY_PATHS = new Set([
 export const canAccessPathByScope = (scopeLevel: ScopeLevel, path: string): boolean => {
   if (scopeLevel === 'federation') return true;
 
-  if (FEDERATION_ONLY_PATHS.has(path)) {
+  if (FEDERATION_ONLY_PATHS.has(path) || Array.from(FEDERATION_ONLY_PATHS).some((p) => path.startsWith(`${p}/`))) {
     return false;
   }
 

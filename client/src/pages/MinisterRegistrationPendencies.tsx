@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useRealtimeRefresh } from '../contexts/RealtimeContext';
 import { X as XIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import AddressFormFields, { type AddressFormValue } from '../components/AddressFormFields';
@@ -44,6 +45,8 @@ export default function MinisterRegistrationPendencies() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeRefresh(['ministers'], () => { void load(); });
 
   const handleContact = (item: PendingMinisterRegistration) => {
     const phone = (item.phone?.e164Format || item.phone?.number || '').replace(/\D/g, '');

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 import { Minister, useICRApi } from './useICRApi';
+import { useRealtimeRefresh } from '../contexts/RealtimeContext';
 
 import { fetchAllPages } from '../lib/fetch-all-pages';
 interface MinisterDataContextType {
@@ -45,6 +46,7 @@ export function MinisterDataProvider({ children }: { children: ReactNode }) {
       setIsLoading(false);
     }
   }, [fetchApi, shouldReload]);
+  useRealtimeRefresh(['ministers'], invalidate);
   React.useEffect(() => {
     if (shouldReload) {
       reload();

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRealtimeRefresh } from '../contexts/RealtimeContext';
 import { useICRAuth } from '../contexts/ICRAuthContext';
 import { useICRApi, type Church, type DashboardNational, type Federation } from './useICRApi';
 import { getScopeLevel } from '../lib/scope-access';
@@ -237,8 +238,15 @@ export function useDashboardScope() {
     return scopedChurchOptions.find((item) => item.id === selectedChurchId)?.name ?? `Igreja ${selectedChurchId}`;
   }, [scopedChurchOptions, selectedChurchId]);
 
+  // Tempo real: qualquer mudança na API atualiza o dashboard sem piscar o carregamento
+  const [reloadTick, setReloadTick] = useState(0);
+  const silentReload = useRef(false);
+  useRealtimeRefresh([], () => { silentReload.current = true; setReloadTick((t) => t + 1); });
+
   useEffect(() => {
     let cancelled = false;
+    const silent = silentReload.current;
+    silentReload.current = false;
 
     const loadCurrentView = async () => {
       const endpoints = resolveDashboardEndpoints(
@@ -257,7 +265,7 @@ export function useDashboardScope() {
         return;
       }
 
-      if (!cancelled) {
+      if (!cancelled && !silent) {
         setDashboard(createResource(true));
         setClassesData(createResource(true));
         setRolesData(createResource(true));
@@ -320,7 +328,7 @@ export function useDashboardScope() {
     return () => {
       cancelled = true;
     };
-  }, [fetchApi, selectedChurchId, selectedFederationId, selectedScopeType]);
+  }, [fetchApi, selectedChurchId, selectedFederationId, selectedScopeType, reloadTick]);
 
   const scopeOptions = useMemo(() => {
     if (scopeLevel === 'local') return [];

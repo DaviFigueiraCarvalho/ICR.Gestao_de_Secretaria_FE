@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRealtimeRefresh } from '../contexts/RealtimeContext';
 import { X as XIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import CRUDTable, { Column } from '../components/CRUDTable';
@@ -102,6 +103,8 @@ export default function Igrejas() {
       }
     }
   }, [churchesEndpoint, fetchApi, page, pageSize, user?.churchId, usesSingleChurchEndpoint]);
+
+  useRealtimeRefresh(['churches'], () => { void loadChurches(); });
 
   useEffect(() => {
     void loadChurches();

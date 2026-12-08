@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useRealtimeRefresh } from '../contexts/RealtimeContext';
 import { X as XIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import CRUDTable, { Column } from '../components/CRUDTable';
@@ -48,6 +49,8 @@ export default function Federacoes() {
   };
 
   useEffect(() => { load(); }, []);
+
+  useRealtimeRefresh(['federations', 'ministers'], () => { void load(); });
 
   const openAdd = () => {
     setEditItem(null);

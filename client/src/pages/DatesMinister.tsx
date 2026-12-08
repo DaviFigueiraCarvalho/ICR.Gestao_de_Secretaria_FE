@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useRealtimeRefresh } from '../contexts/RealtimeContext';
 import { Church as ChurchIcon, CircleAlert as CircleAlertIcon, RefreshCw as RefreshCwIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import { useICRApi } from '../hooks/useICRApi';
@@ -108,6 +109,8 @@ export default function DatasPastores() {
   useEffect(() => {
     load(selectedMonth, activeTab);
   }, [selectedMonth, activeTab]);
+
+  useRealtimeRefresh(['ministers'], () => { void load(selectedMonth, activeTab); });
 
   const displayItems = useMemo<DateItem[]>(() => data
     .map((item) => ({

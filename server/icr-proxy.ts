@@ -230,6 +230,27 @@ const enrichLoginResponse = async (loginPayload: unknown, authToken: string, use
   };
 };
 
+// Stream SSE de eventos: sem timeout e sem buffer, repassado direto para o navegador
+icrProxyRouter.get(`${PROXY_PREFIX}/api/v1/events`, async (req: Request, res: Response) => {
+  const ctrl = new AbortController();
+  req.on("close", () => ctrl.abort());
+  try {
+    const upstream = await axios.get(`${ENV.icrApiUrl}/api/v1/events`, {
+      headers: { Authorization: (req.headers["authorization"] as string) ?? "", Accept: "text/event-stream" },
+      responseType: "stream",
+      timeout: 0,
+      signal: ctrl.signal,
+      validateStatus: () => true,
+    });
+    res.status(upstream.status);
+    res.set({ "Content-Type": "text/event-stream", "Cache-Control": "no-cache", "X-Accel-Buffering": "no" });
+    res.flushHeaders();
+    upstream.data.pipe(res);
+  } catch {
+    if (!res.headersSent) res.status(503).end();
+  }
+});
+
 icrProxyRouter.all(`${PROXY_PREFIX}/*`, async (req: Request, res: Response) => {
   // Remove o prefixo /api/icr e repassa o restante para a API real
   const targetPath = req.path.replace(PROXY_PREFIX, "");

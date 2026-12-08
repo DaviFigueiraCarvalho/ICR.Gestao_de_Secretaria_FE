@@ -6,6 +6,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { ICRAuthProvider, useICRAuth } from "./contexts/ICRAuthContext";
 import { MinisterDataProvider } from "./hooks/useSharedMinisterData";
+import { RealtimeProvider } from "./contexts/RealtimeContext";
 import Login from "./pages/Login";
 import Home from "./pages/Home";
 import Federacoes from "./pages/Federations";
@@ -18,6 +19,7 @@ import MinistersInsurance from "./pages/MinistersInsurance";
 import DatasPastores from "./pages/DatesMinister";
 import DatasMembers from "./pages/DatesMembers";
 import Repasses from "./pages/Repass";
+import RepassPayment from "./pages/RepassPayment";
 import Usuarios from "./pages/UserRole";
 import Settings from "./pages/Settings";
 import Profile from "./pages/Profile";
@@ -66,6 +68,7 @@ function Router() {
       <Route path="/minister-registration-pendencies" component={() => <ProtectedRoute component={MinisterRegistrationPendencies} />} />
       <Route path="/members-dates" component={() => <ProtectedRoute component={DatasMembers} />} />
       <Route path="/repasses" component={() => <ProtectedRoute component={Repasses} />} />
+      <Route path="/repasses/pagar/:id" component={() => <ProtectedRoute component={RepassPayment} />} />
       <Route path="/settings" component={() => <ProtectedRoute component={Settings} />} />
       <Route path="/profile" component={() => <ProtectedRoute component={Profile} />} />
 
@@ -94,12 +97,14 @@ function App() {
     <ErrorBoundary>
       <ThemeProvider defaultTheme="dark" defaultMode="system" switchable>
         <ICRAuthProvider>
+          <RealtimeProvider>
           <MinisterDataProvider>
             <TooltipProvider>
               <Toaster position="top-right" />
               <Router />
             </TooltipProvider>
           </MinisterDataProvider>
+          </RealtimeProvider>
         </ICRAuthProvider>
       </ThemeProvider>
     </ErrorBoundary>
