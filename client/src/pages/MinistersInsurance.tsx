@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRealtimeRefresh } from '../contexts/RealtimeContext';
 import { jsPDF } from 'jspdf';
 import * as XLSX from 'xlsx';
 import ICRLayout from '../components/ICRLayout';
@@ -59,6 +60,8 @@ export default function MinistersInsurance() {
       latestRequestRef.current += 1;
     };
   }, [loadInsuredMinisters]);
+
+  useRealtimeRefresh(['ministers'], () => { void loadInsuredMinisters(); });
 
   const summary = useMemo(() => ({
     total: data.length,

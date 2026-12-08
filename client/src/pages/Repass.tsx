@@ -1,4 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
+import { useRealtimeRefresh } from '../contexts/RealtimeContext';
+import RepassPaymentDialog from '../components/RepassPaymentDialog';
 import { Copy as CopyIcon, Inbox as InboxIcon, ListFilter as ListFilterIcon, Plus as PlusIcon, QrCode as QrCodeIcon, RefreshCw as RefreshCwIcon, Search as SearchIcon, Trash2 as Trash2Icon, X as XIcon, CirclePlus as CirclePlusIcon, Pencil as PencilIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import SmartSelect, { SmartSelectOption } from '../components/SmartSelect';
@@ -190,9 +192,6 @@ export default function Repasses() {
   const [savingReference, setSavingReference] = useState(false);
   // Mercado Pago: cobrança (link de pagamento) por igreja
   const [mpRow, setMpRow] = useState<RepassRow | null>(null);
-  const [mpAmount, setMpAmount] = useState<number | ''>(150);
-  const [mpLink, setMpLink] = useState('');
-  const [mpLoading, setMpLoading] = useState(false);
 
   const selectedReference = useMemo(
     () => references.find((ref) => ref.id === selectedRef) || null,
@@ -242,6 +241,14 @@ export default function Repasses() {
 
   useEffect(() => { loadAll(); }, []);
 
+  // Tempo real: repasse criado/alterado (inclusive pagamento Pix confirmado) atualiza a lista sem recarregar
+  useRealtimeRefresh(['repasses', 'calculadora'], () => {
+    fetchAllPages<Reference>(fetchApi, '/api/repasses/references')
+      .then((refs) => setReferences(sortReferencesChronologically(refs)))
+      .catch(() => {});
+    if (selectedRef) void loadRepasses(selectedRef);
+  });
+
   // Retorno do checkout do Mercado Pago (?mp=success|pending|failure)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -253,37 +260,7 @@ export default function Repasses() {
     window.history.replaceState({}, '', window.location.pathname);
   }, []);
 
-  const openMercadoPago = (row: RepassRow) => {
-    setMpRow(row);
-    setMpAmount(150);
-    setMpLink('');
-  };
-
-  const handleCreateCheckout = async () => {
-    if (!mpRow || !selectedRef) return;
-    if (!mpAmount || Number(mpAmount) <= 0) { toast.error('Informe um valor maior que zero'); return; }
-    setMpLoading(true);
-    try {
-      const res = await fetchApi<{ paymentId: string; checkoutUrl: string }>('/api/mercadopago/checkout', {
-        method: 'POST',
-        body: JSON.stringify({ churchId: mpRow.churchId, reference: selectedRef, amount: Number(mpAmount) }),
-      });
-      setMpLink(res.checkoutUrl);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erro ao gerar cobrança');
-    } finally {
-      setMpLoading(false);
-    }
-  };
-
-  const handleCopyMpLink = async () => {
-    try {
-      await navigator.clipboard.writeText(mpLink);
-      toast.success('Link de pagamento copiado');
-    } catch {
-      toast.error('Não foi possível copiar o link');
-    }
-  };
+  const openMercadoPago = (row: RepassRow) => setMpRow(row);
 
   useEffect(() => {
     if (selectedRef) loadRepasses(selectedRef);
@@ -814,7 +791,7 @@ export default function Repasses() {
                     <button
                       onClick={() => openMercadoPago(row)}
                       className="p-1 rounded text-muted-foreground hover:text-[#009ee3] hover:bg-[#009ee3]/10 transition-colors"
-                      title="Cobrar via Mercado Pago"
+                      title="Pagar repasse (calculadora, Pix ou cartão)"
                     >
                       <QrCodeIcon aria-hidden className="size-[16px]" />
                     </button>
@@ -924,58 +901,16 @@ export default function Repasses() {
         </div>
       )}
 
-      <Dialog open={!!mpRow} onOpenChange={(open) => { if (!open) setMpRow(null); }}>
-        <DialogContent className={`bg-card border-border text-foreground`}>
-          <DialogHeader>
-            <DialogTitle className="">Cobrar via Mercado Pago</DialogTitle>
-            <DialogDescription className="text-muted-foreground">
-              {mpRow?.churchName} — {selectedRefName}. Quando o pagamento for aprovado, o repasse é registrado automaticamente.
-            </DialogDescription>
-          </DialogHeader>
-
-          {!mpLink ? (
-            <div>
-              <label className="text-foreground/80 text-sm block mb-1">Valor (R$) *</label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={mpAmount}
-                onChange={(e) => setMpAmount(e.target.value ? Number(e.target.value) : '')}
-                className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
-              />
-            </div>
-          ) : (
-            <div className={`rounded-lg border px-4 py-3 text-sm break-all ${isLight ? 'border-border bg-muted text-foreground' : 'border-border bg-background text-foreground'}`}>
-              {mpLink}
-            </div>
-          )}
-
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setMpRow(null)}
-              className="border-border bg-transparent text-foreground"
-            >
-              Fechar
-            </Button>
-            {!mpLink ? (
-              <Button onClick={handleCreateCheckout} disabled={mpLoading} className="bg-[#009ee3] hover:bg-[#0088c7] text-white">
-                {mpLoading ? 'Gerando...' : 'Gerar link de pagamento'}
-              </Button>
-            ) : (
-              <>
-                <Button variant="outline" onClick={handleCopyMpLink} className="border-border bg-transparent text-foreground">
-                  Copiar link
-                </Button>
-                <Button onClick={() => window.open(mpLink, '_blank', 'noopener')} className="bg-[#009ee3] hover:bg-[#0088c7] text-white">
-                  Abrir checkout
-                </Button>
-              </>
-            )}
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {mpRow && selectedRef ? (
+        <RepassPaymentDialog
+          open
+          onOpenChange={(open) => { if (!open) setMpRow(null); }}
+          churchId={mpRow.churchId}
+          churchName={mpRow.churchName}
+          referenceId={selectedRef}
+          referenceName={selectedRefName}
+        />
+      ) : null}
 
       <Dialog open={showReferenceModal} onOpenChange={setShowReferenceModal}>
         <DialogContent className={`bg-card border-border text-foreground`}>

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useRealtimeRefresh } from '../contexts/RealtimeContext';
 import { ExternalLink as ExternalLinkIcon, X as XIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import CRUDTable, { Column } from '../components/CRUDTable';
@@ -137,6 +138,8 @@ export default function Ministros() {
     const handlePastorPaste = React.useCallback(() => handlePasteDate('ministerOrdinationDate'), [handlePasteDate]);
 
   useEffect(() => { load(); }, []);
+
+  useRealtimeRefresh(['ministers', 'members'], () => { void load(); });
 
   useEffect(() => {
     const [path, query = ''] = location.split('?');

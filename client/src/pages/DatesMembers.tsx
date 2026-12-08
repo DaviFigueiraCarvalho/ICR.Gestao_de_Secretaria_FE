@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useRealtimeRefresh } from '../contexts/RealtimeContext';
 import { CircleAlert as CircleAlertIcon, RefreshCw as RefreshCwIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import { useICRApi, Church } from '../hooks/useICRApi';
@@ -238,6 +239,8 @@ export default function DatasMembers() {
   useEffect(() => {
     load(selectedMonth, selectedChurch);
   }, [selectedMonth, selectedChurch]);
+
+  useRealtimeRefresh(['members', 'families', 'churches'], () => { void load(selectedMonth, selectedChurch); });
 
   const getDisplayItems = (): DateItem[] => {
     const items: DateItem[] = [];

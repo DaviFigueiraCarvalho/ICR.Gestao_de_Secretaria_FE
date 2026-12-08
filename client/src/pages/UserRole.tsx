@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRealtimeRefresh } from '../contexts/RealtimeContext';
 import { Plus as PlusIcon, ShieldCheck as ShieldCheckIcon, X as XIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import SmartSelect, { SmartSelectOption } from '../components/SmartSelect';
@@ -244,6 +245,8 @@ acesse em: https://app.icravivalista.com.br/login`;
       latestUsersRequestRef.current += 1;
     };
   }, [loadUsers]);
+
+  useRealtimeRefresh(['user-roles'], () => { void loadUsers(); });
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {

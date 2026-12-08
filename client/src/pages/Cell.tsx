@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRealtimeRefresh } from '../contexts/RealtimeContext';
 import { X as XIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import CRUDTable, { Column } from '../components/CRUDTable';
@@ -132,6 +133,8 @@ export default function Celulas() {
       }
     }
   }, [cellsEndpoint, fetchApi, page, pageSize]);
+
+  useRealtimeRefresh(['cells'], () => { void loadCells(); });
 
   useEffect(() => {
     void loadCells();
