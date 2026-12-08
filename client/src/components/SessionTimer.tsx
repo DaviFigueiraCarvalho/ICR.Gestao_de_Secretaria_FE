@@ -45,13 +45,13 @@ function formatTimeRemaining(ms: number): string {
 
 function getTimerColor(ms: number, isDark: boolean): string {
   if (ms <= 0) {
-    return isDark ? 'text-red-400' : 'text-red-600';
+    return isDark ? 'text-destructive' : 'text-red-600';
   }
   
   const totalMinutes = ms / 1000 / 60;
   
   if (totalMinutes < 5) {
-    return isDark ? 'text-red-400' : 'text-red-600';
+    return isDark ? 'text-destructive' : 'text-red-600';
   } else if (totalMinutes < 15) {
     return isDark ? 'text-yellow-400' : 'text-yellow-600';
   } else {
@@ -116,9 +116,9 @@ export default function SessionTimer() {
     >
       <div
         className={`
-          px-4 py-2 text-center text-sm font-['Nunito'] font-medium
+          px-4 py-2 text-center text-sm font-medium
           border-b backdrop-blur-sm
-          ${isDark ? 'bg-[#1c1c1c]/95 border-white/10' : 'bg-white/95 border-[#017158]/20'}
+          ${isDark ? 'bg-background/95 border-border' : 'bg-white/95 border-primary/30'}
           ${timerColor}
         `}
       >

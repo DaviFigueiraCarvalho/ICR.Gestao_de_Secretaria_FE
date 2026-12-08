@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from 'react';
+import { Copy as CopyIcon, Inbox as InboxIcon, ListFilter as ListFilterIcon, Plus as PlusIcon, QrCode as QrCodeIcon, RefreshCw as RefreshCwIcon, Search as SearchIcon, Trash2 as Trash2Icon, X as XIcon, CirclePlus as CirclePlusIcon, Pencil as PencilIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import SmartSelect, { SmartSelectOption } from '../components/SmartSelect';
 import { useICRApi, Repass, Reference, Church } from '../hooks/useICRApi';
@@ -187,6 +188,11 @@ export default function Repasses() {
   const [showPendingMessageModal, setShowPendingMessageModal] = useState(false);
   const [pendingMessageContent, setPendingMessageContent] = useState('');
   const [savingReference, setSavingReference] = useState(false);
+  // Mercado Pago: cobrança (link de pagamento) por igreja
+  const [mpRow, setMpRow] = useState<RepassRow | null>(null);
+  const [mpAmount, setMpAmount] = useState<number | ''>(150);
+  const [mpLink, setMpLink] = useState('');
+  const [mpLoading, setMpLoading] = useState(false);
 
   const selectedReference = useMemo(
     () => references.find((ref) => ref.id === selectedRef) || null,
@@ -235,6 +241,49 @@ export default function Repasses() {
   };
 
   useEffect(() => { loadAll(); }, []);
+
+  // Retorno do checkout do Mercado Pago (?mp=success|pending|failure)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const result = params.get('mp');
+    if (!result) return;
+    if (result === 'success') toast.success('Pagamento recebido! O repasse é registrado automaticamente em instantes.');
+    else if (result === 'pending') toast.info('Pagamento pendente de confirmação. O repasse será registrado quando for aprovado.');
+    else toast.error('O pagamento não foi concluído.');
+    window.history.replaceState({}, '', window.location.pathname);
+  }, []);
+
+  const openMercadoPago = (row: RepassRow) => {
+    setMpRow(row);
+    setMpAmount(150);
+    setMpLink('');
+  };
+
+  const handleCreateCheckout = async () => {
+    if (!mpRow || !selectedRef) return;
+    if (!mpAmount || Number(mpAmount) <= 0) { toast.error('Informe um valor maior que zero'); return; }
+    setMpLoading(true);
+    try {
+      const res = await fetchApi<{ paymentId: string; checkoutUrl: string }>('/api/mercadopago/checkout', {
+        method: 'POST',
+        body: JSON.stringify({ churchId: mpRow.churchId, reference: selectedRef, amount: Number(mpAmount) }),
+      });
+      setMpLink(res.checkoutUrl);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Erro ao gerar cobrança');
+    } finally {
+      setMpLoading(false);
+    }
+  };
+
+  const handleCopyMpLink = async () => {
+    try {
+      await navigator.clipboard.writeText(mpLink);
+      toast.success('Link de pagamento copiado');
+    } catch {
+      toast.error('Não foi possível copiar o link');
+    }
+  };
 
   useEffect(() => {
     if (selectedRef) loadRepasses(selectedRef);
@@ -310,8 +359,8 @@ export default function Repasses() {
  const getRowColor = (row: RepassRow): string => {
     const val = row.amount || 0;
     if (isLight) {
-      if (val > 150) return 'bg-[#e4f4ef] hover:bg-[#d6ede5]';
-      if (val === 150) return 'bg-[#fdf3dc] hover:bg-[#f7ebcf]';
+      if (val > 150) return 'bg-muted hover:bg-muted';
+      if (val === 150) return 'bg-[#fdf3dc] hover:bg-muted';
       return 'bg-[#f9e4e4] hover:bg-[#f4d8d8]';
     }
     if (val > 150) return 'bg-green-900/40 hover:bg-green-900/50';
@@ -322,7 +371,7 @@ export default function Repasses() {
   const getRowTextColor = (row: RepassRow): string => {
     const val = row.amount || 0;
     if (isLight) {
-      if (val > 150) return 'text-[#0f6d58]';
+      if (val > 150) return 'text-foreground';
       if (val === 150) return 'text-[#8a6708]';
       return 'text-[#943434]';
     }
@@ -574,17 +623,17 @@ export default function Repasses() {
     <ICRLayout title="Repasses">
       {/* Summary cards */}
       <div className="grid grid-cols-3 gap-4 mb-6">
-        <div className={`${isLight ? 'bg-white border border-[#cfe4dc]' : 'bg-[#2b2b2b]'} rounded-xl p-4`}>
-          <div className="text-white/50 text-xs font-['Nunito'] uppercase tracking-wider mb-1">Total Repassado</div>
-          <div className="text-[#017158] text-2xl font-['Nunito'] font-bold">{formatCurrency(totalPaid)}</div>
+        <div className={`${isLight ? 'bg-card border border-border' : 'bg-card'} rounded-xl p-4`}>
+          <div className="text-muted-foreground text-xs mb-1">Total Repassado</div>
+          <div className="text-brand text-2xl font-bold">{formatCurrency(totalPaid)}</div>
         </div>
-        <div className={`${isLight ? 'bg-[#e3f2ec] border-[#b6dacd]' : 'bg-green-900/30 border-green-700/30'} border rounded-xl p-4`}>
-          <div className={`${isLight ? 'text-[#277864]' : 'text-green-300/70'} text-xs font-['Nunito'] uppercase tracking-wider mb-1`}>Igrejas em Dia</div>
-          <div className={`${isLight ? 'text-[#0f6d58]' : 'text-green-300'} text-2xl font-['Nunito'] font-bold`}>{paidCount}</div>
+        <div className={`${isLight ? 'bg-muted border-border' : 'bg-green-900/30 border-green-700/30'} border rounded-xl p-4`}>
+          <div className={`${isLight ? 'text-[#277864]' : 'text-green-300/70'} text-xs mb-1`}>Igrejas em Dia</div>
+          <div className={`${isLight ? 'text-foreground' : 'text-green-300'} text-2xl font-bold`}>{paidCount}</div>
         </div>
         <div className={`${isLight ? 'bg-[#f9e5e5] border-[#e7bbbb]' : 'bg-red-900/30 border-red-700/30'} border rounded-xl p-4`}>
-          <div className={`${isLight ? 'text-[#995050]' : 'text-red-300/70'} text-xs font-['Nunito'] uppercase tracking-wider mb-1`}>Pendentes</div>
-          <div className={`${isLight ? 'text-[#943434]' : 'text-red-300'} text-2xl font-['Nunito'] font-bold`}>{pendingCount}</div>
+          <div className={`${isLight ? 'text-[#995050]' : 'text-destructive/70'} text-xs mb-1`}>Pendentes</div>
+          <div className={`${isLight ? 'text-[#943434]' : 'text-destructive'} text-2xl font-bold`}>{pendingCount}</div>
         </div>
       </div>
 
@@ -593,46 +642,46 @@ export default function Repasses() {
         <div className="flex items-center gap-3">
           {/* Search */}
           <div className="relative">
-            <span className="material-icons absolute left-3 top-1/2 -translate-y-1/2 text-white/40 text-[18px]">search</span>
+            <SearchIcon aria-hidden className="size-[18px] absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar igreja..."
-              className={`${isLight ? 'bg-white border-[#cfe4dc] text-[#0f6d58]' : 'bg-[#2b2b2b] border-white/20 text-white'} border rounded-lg pl-9 pr-4 py-2 font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] transition-colors w-56`}
+              className={`${isLight ? 'bg-card border-border text-foreground' : 'bg-card border-input text-foreground'} border rounded-lg pl-9 pr-4 py-2 text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 transition-colors w-56`}
             />
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={handleGeneratePendingMessage}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors font-['Nunito'] text-sm font-medium ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors text-sm font-medium ${
               isLight
-                ? 'bg-white border border-[#cfe4dc] text-[#0f6d58] hover:bg-[#f2f8f6]'
-                : 'bg-[#2b2b2b] border border-white/20 text-white hover:bg-[#343434]'
+                ? 'bg-card border border-border text-foreground hover:bg-muted'
+                : 'bg-card border border-input text-foreground hover:bg-muted'
             }`}
           >
-            <span className="material-icons text-[18px]">content_copy</span>
+            <CopyIcon aria-hidden className="size-[18px]" />
             Gerar mensagem
           </button>
           <button
             onClick={openAdd}
-            className="flex items-center gap-2 px-4 py-2 bg-[#017158] hover:bg-[#01a07e] text-white rounded-lg transition-colors font-['Nunito'] text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg transition-colors text-sm font-medium"
           >
-            <span className="material-icons text-[18px]">add</span>
+            <PlusIcon aria-hidden className="size-[18px]" />
             Novo Repasse
           </button>
         </div>
       </div>
 
       {/* Reference tabs */}
-      <div className={`${isLight ? 'bg-white border border-[#cfe4dc]' : 'bg-[#1a1a1a] border border-white/10'} rounded-xl rounded-b-none overflow-hidden mb-0`}>
-        <div className={`flex items-center justify-between gap-3 px-4 py-3 border-b ${isLight ? 'border-[#d8e9e2] bg-[#f8fcfa]' : 'border-white/10 bg-[#111]'}`}>
+      <div className={`${isLight ? 'bg-card border border-border' : 'bg-background border border-border'} rounded-xl rounded-b-none overflow-hidden mb-0`}>
+        <div className={`flex items-center justify-between gap-3 px-4 py-3 border-b ${isLight ? 'border-border bg-muted' : 'border-border bg-background'}`}>
           <div>
-            <div className="text-white/55 text-xs font-['Nunito'] uppercase tracking-wider">Referências</div>
-            <div className="text-white/80 text-sm font-['Nunito']">Selecione a referência para ver e editar os repasses.</div>
+            <div className="text-muted-foreground text-xs">Referências</div>
+            <div className="text-foreground text-sm">Selecione a referência para ver e editar os repasses.</div>
           </div>
-          <div className="text-white/45 text-xs font-['Nunito'] uppercase tracking-wider">
+          <div className="text-muted-foreground text-xs">
             {references.length} {references.length === 1 ? 'referência' : 'referências'}
           </div>
         </div>
@@ -642,27 +691,27 @@ export default function Repasses() {
               <button
                 key={ref.id}
                 onClick={() => setSelectedRef(ref.id)}
-                className={`px-4 py-2 text-sm font-['Nunito'] font-medium transition-colors border-b-2 whitespace-nowrap ${
+                className={`px-4 py-2 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${
                   selectedRef === ref.id
-                    ? `${isLight ? 'text-[#0f6d58] border-[#017158] bg-[#017158]/10' : 'text-white border-[#017158] bg-[#017158]/10'}`
-                    : `${isLight ? 'text-[#4b7c70] border-transparent hover:text-[#0f6d58] hover:border-[#017158]/30' : 'text-white/50 border-transparent hover:text-white/80 hover:border-white/20'}`
+                    ? `${isLight ? 'text-foreground border-primary bg-accent' : 'text-white border-primary bg-accent'}`
+                    : `${isLight ? 'text-muted-foreground border-transparent hover:text-brand hover:border-ring' : 'text-muted-foreground border-transparent hover:text-foreground hover:border-ring'}`
                 }`}
               >
                 {ref.name}
               </button>
             ))
           ) : (
-            <div className={`px-4 py-2 text-sm font-['Nunito'] ${isLight ? 'text-[#4b7c70]' : 'text-white/50'}`}>
+            <div className={`px-4 py-2 text-sm text-muted-foreground`}>
               Nenhuma referência disponível
             </div>
           )}
           <button
             type="button"
             onClick={openReferenceModal}
-            className={`ml-auto inline-flex items-center justify-center gap-1 rounded-md border border-dashed px-3 py-2 text-sm font-['Nunito'] font-medium transition-colors ${
+            className={`ml-auto inline-flex items-center justify-center gap-1 rounded-md border border-dashed px-3 py-2 text-sm font-medium transition-colors ${
               isLight
-                ? 'border-[#b6dacd] text-[#0f6d58] hover:bg-[#017158]/10 hover:border-[#017158]'
-                : 'border-white/15 text-white/70 hover:bg-[#017158]/15 hover:border-[#017158]'
+                ? 'border-border text-foreground hover:bg-accent hover:border-ring'
+                : 'border-border text-foreground/80 hover:bg-accent hover:border-ring'
             }`}
             title="Nova referência"
           >
@@ -674,54 +723,54 @@ export default function Repasses() {
 
       {/* Excel-like table */}
       {isLoading ? (
-        <div className={`flex items-center justify-center h-48 rounded-b-xl rounded-tr-xl ${isLight ? 'bg-white border border-[#cfe4dc]' : 'bg-[#2b2b2b]'}`}>
-          <div className="flex flex-col items-center gap-3">
-            <span className="material-icons animate-spin text-[#017158] text-3xl">refresh</span>
-            <p className="text-white/50 font-['Nunito'] text-sm">Carregando...</p>
+        <div className={`flex items-center justify-center h-48 rounded-b-xl rounded-tr-xl ${isLight ? 'bg-card border border-border' : 'bg-card'}`}>
+          <div role="status" className="flex flex-col items-center gap-3">
+            <RefreshCwIcon aria-hidden className="size-6 animate-spin motion-reduce:animate-none text-brand" />
+            <p className="text-muted-foreground text-sm">Carregando repasses…</p>
           </div>
         </div>
       ) : error ? (
         isPermissionError(new Error(error)) ? (
-          <div className="bg-[#2b2b2b] rounded-b-xl rounded-tr-xl">
+          <div className="bg-card rounded-b-xl rounded-tr-xl">
             <PermissionDeniedError message={error} compact={true} />
           </div>
         ) : (
-          <div className="flex items-center justify-center h-48 bg-[#2b2b2b] rounded-b-xl rounded-tr-xl">
-            <p className="text-red-400 font-['Nunito'] text-sm">{error}</p>
+          <div className="flex items-center justify-center h-48 bg-card rounded-b-xl rounded-tr-xl">
+            <p className="text-destructive text-sm">{error}</p>
           </div>
         )
       ) : (
-        <div className={`${isLight ? 'bg-white border-[#cfe4dc]' : 'bg-[#1a1a1a] border-white/10'} rounded-b-xl rounded-tr-xl overflow-hidden border`}>
+        <div className={`${isLight ? 'bg-card border-border' : 'bg-background border-border'} rounded-b-xl rounded-tr-xl overflow-hidden border`}>
           {/* TOTAL row */}
-          <div className={`flex items-center px-4 py-3 border-b ${isLight ? 'border-[#d8e9e2] bg-[#f2f8f6]' : 'border-white/10 bg-[#0f0f0f]'}`}>
+          <div className={`flex items-center px-4 py-3 border-b ${isLight ? 'border-border bg-muted' : 'border-border bg-background'}`}>
             <div className="flex-1">
-              <span className="text-white font-['Nunito'] font-bold text-lg">TOTAL</span>
+              <span className="text-foreground font-bold text-lg">TOTAL</span>
             </div>
             <div className="w-48 text-right">
-              <span className="text-white font-['Nunito'] font-bold text-lg">{formatCurrency(totalPaid)}</span>
+              <span className="text-foreground font-bold text-lg">{formatCurrency(totalPaid)}</span>
             </div>
             <div className="w-32"></div>
           </div>
 
           {/* Table header */}
-          <div className={`flex items-center px-4 py-2 border-b ${isLight ? 'bg-[#f8fcfa] border-[#d8e9e2]' : 'bg-[#111] border-white/20'}`}>
-            <div className="flex-1 text-white/60 text-xs font-['Nunito'] font-semibold uppercase tracking-wider flex items-center gap-1">
+          <div className={`flex items-center px-4 py-2 border-b ${isLight ? 'bg-muted border-border' : 'bg-background border-input'}`}>
+            <div className="flex-1 text-muted-foreground text-xs font-semibold flex items-center gap-1">
               CIDADES
-              <span className="material-icons text-[14px]">filter_list</span>
+              <ListFilterIcon aria-hidden className="size-[14px]" />
             </div>
-            <div className="w-48 text-white/60 text-xs font-['Nunito'] font-semibold uppercase tracking-wider flex items-center gap-1">
+            <div className="w-48 text-muted-foreground text-xs font-semibold flex items-center gap-1">
               AREAS
-              <span className="material-icons text-[14px]">filter_list</span>
+              <ListFilterIcon aria-hidden className="size-[14px]" />
             </div>
-            <div className="w-48 text-right text-white/60 text-xs font-['Nunito'] font-semibold uppercase tracking-wider flex items-center justify-end gap-1">
+            <div className="w-48 text-right text-muted-foreground text-xs font-semibold flex items-center justify-end gap-1">
               REPASSE REALIZADO
-              <span className="material-icons text-[14px]">filter_list</span>
+              <ListFilterIcon aria-hidden className="size-[14px]" />
             </div>
-            <div className="w-32 text-right text-white/60 text-xs font-['Nunito'] font-semibold uppercase tracking-wider flex items-center justify-end gap-1">
+            <div className="w-32 text-right text-muted-foreground text-xs font-semibold flex items-center justify-end gap-1">
               CASO ESPECIAL
-              <span className="material-icons text-[14px]">filter_list</span>
+              <ListFilterIcon aria-hidden className="size-[14px]" />
             </div>
-            <div className="w-20 text-right text-white/60 text-xs font-['Nunito'] font-semibold uppercase tracking-wider">
+            <div className="w-24 text-right text-muted-foreground text-xs font-semibold">
               AÇÕES
             </div>
           </div>
@@ -731,51 +780,58 @@ export default function Repasses() {
             {rows.length === 0 ? (
               <div className="flex items-center justify-center py-12">
                 <div className="flex flex-col items-center gap-3">
-                  <span className="material-icons text-white/20 text-4xl">inbox</span>
-                  <p className="text-white/40 font-['Nunito'] text-sm">Nenhuma igreja encontrada</p>
+                  <InboxIcon aria-hidden className="size-10 text-muted-foreground" />
+                  <p className="text-muted-foreground text-sm">Nenhuma igreja encontrada</p>
                 </div>
               </div>
             ) : (
               rows.map((row, idx) => (
                 <div
                   key={row.churchId}
-                  className={`flex items-center px-4 py-2 border-b ${isLight ? 'border-[#e6f0ec]' : 'border-white/5'} transition-colors ${getRowColor(row)}`}
+                  className={`flex items-center px-4 py-2 border-b border-border transition-colors ${getRowColor(row)}`}
                 >
-                  <div className={`flex-1 font-['Nunito'] font-medium text-sm ${getRowTextColor(row)}`}>
+                  <div className={`flex-1 font-medium text-sm ${getRowTextColor(row)}`}>
                     {row.churchName}
                   </div>
-                  <div className={`w-48 font-['Nunito'] text-sm ${getRowTextColor(row)}`}>
+                  <div className={`w-48 text-sm ${getRowTextColor(row)}`}>
                     {row.federationName || '-'}
                   </div>
-                  <div className={`w-48 text-right font-['Nunito'] font-bold text-sm ${getRowTextColor(row)}`}>
+                  <div className={`w-48 text-right font-bold text-sm ${getRowTextColor(row)}`}>
                     {row.amount && row.amount > 0 ? (
                       <span>
                         <span className="text-xs mr-1 opacity-70">R$</span>
                         {row.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                       </span>
                     ) : (
-                      <span className={`${isLight ? 'text-[#7ca294]' : 'text-white/20'} text-xs`}>—</span>
+                      <span className={`text-muted-foreground text-xs`}>—</span>
                     )}
                   </div>
-                  <div className={`w-32 text-right font-['Nunito'] text-sm ${getRowTextColor(row)}`}>
+                  <div className={`w-32 text-right text-sm ${getRowTextColor(row)}`}>
                     {/* Caso especial placeholder */}
-                    <span className={`${isLight ? 'text-[#7ca294]' : 'text-white/20'} text-xs`}>—</span>
+                    <span className={`text-muted-foreground text-xs`}>—</span>
                   </div>
-                  <div className="w-20 flex items-center justify-end gap-1">
+                  <div className="w-24 flex items-center justify-end gap-1">
+                    <button
+                      onClick={() => openMercadoPago(row)}
+                      className="p-1 rounded text-muted-foreground hover:text-[#009ee3] hover:bg-[#009ee3]/10 transition-colors"
+                      title="Cobrar via Mercado Pago"
+                    >
+                      <QrCodeIcon aria-hidden className="size-[16px]" />
+                    </button>
                     <button
                       onClick={() => openEdit(row)}
-                      className="p-1 rounded text-white/30 hover:text-[#017158] hover:bg-[#017158]/10 transition-colors"
+                      className="p-1 rounded text-muted-foreground hover:text-brand hover:bg-accent transition-colors"
                       title={row.repass ? 'Editar repasse' : 'Registrar repasse'}
                     >
-                      <span className="material-icons text-[16px]">{row.repass ? 'edit' : 'add_circle_outline'}</span>
+                      {row.repass ? <PencilIcon aria-hidden className="size-4" /> : <CirclePlusIcon aria-hidden className="size-4" />}
                     </button>
                     {row.repass && (
                       <button
                         onClick={() => handleDelete(row.repass!)}
-                        className="p-1 rounded text-white/30 hover:text-red-400 hover:bg-red-400/10 transition-colors"
+                        className="p-1 rounded text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
                         title="Excluir repasse"
                       >
-                        <span className="material-icons text-[16px]">delete</span>
+                        <Trash2Icon aria-hidden className="size-[16px]" />
                       </button>
                     )}
                   </div>
@@ -785,19 +841,19 @@ export default function Repasses() {
           </div>
 
           {/* Legend */}
-          <div className={`flex items-center gap-4 px-4 py-3 border-t ${isLight ? 'border-[#d8e9e2] bg-[#f8fcfa]' : 'border-white/10 bg-[#0f0f0f]'}`}>
-            <span className="text-white/40 text-xs font-['Nunito']">Legenda:</span>
+          <div className={`flex items-center gap-4 px-4 py-3 border-t ${isLight ? 'border-border bg-muted' : 'border-border bg-background'}`}>
+            <span className="text-muted-foreground text-xs">Legenda:</span>
             <div className="flex items-center gap-1.5">
               <div className="w-3 h-3 rounded bg-green-600"></div>
-              <span className="text-white/50 text-xs font-['Nunito']">Repasse Maior que o Mínimo (&gt; R$ 150)</span>
+              <span className="text-muted-foreground text-xs">Repasse Maior que o Mínimo (&gt; R$ 150)</span>
             </div>
             <div className="flex items-center gap-1.5">
               <div className="w-3 h-3 rounded bg-yellow-600"></div>
-              <span className="text-white/50 text-xs font-['Nunito']">Repasse Mínimo (= R$ 150)</span>
+              <span className="text-muted-foreground text-xs">Repasse Mínimo (= R$ 150)</span>
             </div>
             <div className="flex items-center gap-1.5">
               <div className="w-3 h-3 rounded bg-red-700"></div>
-              <span className="text-white/50 text-xs font-['Nunito']">Pendente</span>
+              <span className="text-muted-foreground text-xs">Pendente</span>
             </div>
           </div>
         </div>
@@ -806,13 +862,13 @@ export default function Repasses() {
       {/* Modal */}
       {showModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#2b2b2b] rounded-xl p-6 max-w-md w-full shadow-2xl">
+          <div className="bg-card rounded-xl p-6 max-w-md w-full shadow-2xl">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-white font-['Nunito'] font-semibold text-lg">
+              <h3 className="text-foreground font-semibold text-lg">
                 {editItem ? 'Editar Repasse' : 'Registrar Repasse'}
               </h3>
-              <button onClick={() => setShowModal(false)} className="text-white/40 hover:text-white transition-colors">
-                <span className="material-icons">close</span>
+              <button onClick={() => setShowModal(false)} className="text-muted-foreground hover:text-foreground transition-colors">
+                <XIcon aria-hidden className="size-5" />
               </button>
             </div>
 
@@ -841,14 +897,14 @@ export default function Repasses() {
                 />
               </div>
               <div>
-                <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Valor (R$) *</label>
+                <label className="text-foreground/80 text-sm block mb-1">Valor (R$) *</label>
                 <input
                   type="number"
                   step="0.01"
                   min="0"
                   value={form.amount}
                   onChange={e => setForm({ ...form, amount: e.target.value ? Number(e.target.value) : '' })}
-                  className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158]"
+                  className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
                   placeholder="0,00"
                 />
               </div>
@@ -856,11 +912,11 @@ export default function Repasses() {
 
             <div className="flex gap-3 justify-end mt-6">
               <button onClick={() => setShowModal(false)}
-                className="px-4 py-2 rounded-lg border border-white/20 text-white/60 hover:text-white hover:border-white/40 transition-colors font-['Nunito'] text-sm">
+                className="px-4 py-2 rounded-lg border border-input text-muted-foreground hover:text-foreground hover:border-ring transition-colors text-sm">
                 Cancelar
               </button>
               <button onClick={handleSave} disabled={saving}
-                className="px-4 py-2 rounded-lg bg-[#017158] hover:bg-[#01a07e] text-white transition-colors font-['Nunito'] text-sm font-medium disabled:opacity-50">
+                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors text-sm font-medium disabled:opacity-50">
                 {saving ? 'Salvando...' : 'Salvar'}
               </button>
             </div>
@@ -868,29 +924,82 @@ export default function Repasses() {
         </div>
       )}
 
-      <Dialog open={showReferenceModal} onOpenChange={setShowReferenceModal}>
-        <DialogContent className={`${isLight ? 'bg-white border-[#cfe4dc]' : 'bg-[#2b2b2b] border-white/10'} text-white`}>
+      <Dialog open={!!mpRow} onOpenChange={(open) => { if (!open) setMpRow(null); }}>
+        <DialogContent className={`bg-card border-border text-foreground`}>
           <DialogHeader>
-            <DialogTitle className="font-['Nunito']">Nova referência</DialogTitle>
-            <DialogDescription className={isLight ? 'text-[#4b7c70]' : 'text-white/60'}>
+            <DialogTitle className="">Cobrar via Mercado Pago</DialogTitle>
+            <DialogDescription className="text-muted-foreground">
+              {mpRow?.churchName} — {selectedRefName}. Quando o pagamento for aprovado, o repasse é registrado automaticamente.
+            </DialogDescription>
+          </DialogHeader>
+
+          {!mpLink ? (
+            <div>
+              <label className="text-foreground/80 text-sm block mb-1">Valor (R$) *</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                value={mpAmount}
+                onChange={(e) => setMpAmount(e.target.value ? Number(e.target.value) : '')}
+                className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
+              />
+            </div>
+          ) : (
+            <div className={`rounded-lg border px-4 py-3 text-sm break-all ${isLight ? 'border-border bg-muted text-foreground' : 'border-border bg-background text-foreground'}`}>
+              {mpLink}
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setMpRow(null)}
+              className="border-border bg-transparent text-foreground"
+            >
+              Fechar
+            </Button>
+            {!mpLink ? (
+              <Button onClick={handleCreateCheckout} disabled={mpLoading} className="bg-[#009ee3] hover:bg-[#0088c7] text-white">
+                {mpLoading ? 'Gerando...' : 'Gerar link de pagamento'}
+              </Button>
+            ) : (
+              <>
+                <Button variant="outline" onClick={handleCopyMpLink} className="border-border bg-transparent text-foreground">
+                  Copiar link
+                </Button>
+                <Button onClick={() => window.open(mpLink, '_blank', 'noopener')} className="bg-[#009ee3] hover:bg-[#0088c7] text-white">
+                  Abrir checkout
+                </Button>
+              </>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showReferenceModal} onOpenChange={setShowReferenceModal}>
+        <DialogContent className={`bg-card border-border text-foreground`}>
+          <DialogHeader>
+            <DialogTitle className="">Nova referência</DialogTitle>
+            <DialogDescription className="text-muted-foreground">
               Informe o mês cobrado e confira a referência que será criada.
             </DialogDescription>
           </DialogHeader>
 
           <div>
-            <label className={`block mb-1 text-sm font-['Nunito'] ${isLight ? 'text-[#4b7c70]' : 'text-white/70'}`}>
+            <label className={`block mb-1 text-sm ${isLight ? 'text-muted-foreground' : 'text-foreground/80'}`}>
               Cobrado em: *</label>
             <input
               type="month"
               value={referenceDate}
               onChange={(e) => setReferenceDate(e.target.value)}
-              className={`w-full rounded-lg border px-4 py-2.5 font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] ${
+              className={`w-full rounded-lg border px-4 py-2.5 text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 ${
                 isLight
-                  ? 'bg-white border-[#cfe4dc] text-[#0f6d58]'
-                  : 'bg-[#1c1c1c] border-white/20 text-white'
+                  ? 'bg-card border-border text-foreground'
+                  : 'bg-background border-input text-foreground'
               }`}
             />
-            <div className={`mt-3 rounded-lg border px-4 py-3 text-sm font-['Nunito'] ${isLight ? 'border-[#d8e9e2] bg-[#f8fcfa] text-[#4b7c70]' : 'border-white/10 bg-[#1c1c1c] text-white/70'}`}>
+            <div className={`mt-3 rounded-lg border px-4 py-3 text-sm ${isLight ? 'border-border bg-muted text-muted-foreground' : 'border-border bg-background text-foreground/80'}`}>
               <div>
                 <span className="font-semibold">Cobrado em:</span> {getReferencePreview(referenceDate).cobradoEm || '---'}
               </div>
@@ -904,11 +1013,11 @@ export default function Repasses() {
             <Button
               variant="outline"
               onClick={() => setShowReferenceModal(false)}
-              className={isLight ? 'border-[#cfe4dc] bg-transparent text-[#0f6d58]' : 'border-white/15 bg-transparent text-white/80'}
+              className="border-border bg-transparent text-foreground"
             >
               Cancelar
             </Button>
-            <Button onClick={handleCreateReference} disabled={savingReference} className="bg-[#017158] hover:bg-[#01a07e] text-white">
+            <Button onClick={handleCreateReference} disabled={savingReference} className="bg-primary hover:bg-primary/90 text-primary-foreground">
               {savingReference ? 'Criando...' : 'Criar referência'}
             </Button>
           </DialogFooter>
@@ -916,18 +1025,18 @@ export default function Repasses() {
       </Dialog>
 
       <Dialog open={showPendingMessageModal} onOpenChange={setShowPendingMessageModal}>
-        <DialogContent className={`${isLight ? 'bg-white border-[#cfe4dc]' : 'bg-[#2b2b2b] border-white/10'} text-white max-w-2xl`}>
+        <DialogContent className={`bg-card border-border text-foreground max-w-2xl`}>
           <DialogHeader>
-            <DialogTitle className="font-['Nunito']">Pré-visualização da mensagem de cobrança</DialogTitle>
-            <DialogDescription className={isLight ? 'text-[#4b7c70]' : 'text-white/60'}>
+            <DialogTitle className="">Pré-visualização da mensagem de cobrança</DialogTitle>
+            <DialogDescription className="text-muted-foreground">
               Revise a mensagem antes de copiar para a área de transferência.
             </DialogDescription>
           </DialogHeader>
 
           <div className={`rounded-lg border p-4 max-h-96 overflow-y-auto whitespace-pre-wrap font-mono text-sm leading-relaxed ${
             isLight
-              ? 'bg-[#f8fcfa] border-[#d8e9e2] text-[#0f6d58]'
-              : 'bg-[#1c1c1c] border-white/20 text-white/80'
+              ? 'bg-muted border-border text-foreground'
+              : 'bg-background border-input text-foreground'
           }`}>
             {pendingMessageContent}
           </div>
@@ -936,12 +1045,12 @@ export default function Repasses() {
             <Button
               variant="outline"
               onClick={() => setShowPendingMessageModal(false)}
-              className={isLight ? 'border-[#cfe4dc] bg-transparent text-[#0f6d58]' : 'border-white/15 bg-transparent text-white/80'}
+              className="border-border bg-transparent text-foreground"
             >
               Fechar
             </Button>
-            <Button onClick={handleCopyPendingMessage} className="bg-[#017158] hover:bg-[#01a07e] text-white">
-              <span className="material-icons mr-2 text-[18px]">content_copy</span>
+            <Button onClick={handleCopyPendingMessage} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+              <CopyIcon aria-hidden className="size-[18px] mr-2" />
               Copiar mensagem
             </Button>
           </DialogFooter>

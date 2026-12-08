@@ -381,46 +381,46 @@ const getPhoneDisplay = (
     <ICRLayout title="Seguro de Ministros">
       <div className="space-y-6">
         <div className="grid gap-3 md:grid-cols-3">
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-            <p className="text-white/50 text-xs uppercase tracking-[0.2em] font-['Nunito']">Total</p>
-            <p className="text-white text-3xl font-['Nunito'] font-semibold">{summary.total}</p>
+          <div className="rounded-2xl border border-border bg-muted/50 p-4">
+            <p className="text-muted-foreground text-xs uppercase tracking-[0.2em]">Total</p>
+            <p className="text-foreground text-3xl font-semibold">{summary.total}</p>
           </div>
           <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4">
-            <p className="text-emerald-200 text-xs uppercase tracking-[0.2em] font-['Nunito']">Segurados</p>
-            <p className="text-white text-3xl font-['Nunito'] font-semibold">{summary.covered}</p>
+            <p className="text-emerald-200 text-xs uppercase tracking-[0.2em]">Segurados</p>
+            <p className="text-foreground text-3xl font-semibold">{summary.covered}</p>
           </div>
           <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-4">
-            <p className="text-rose-200 text-xs uppercase tracking-[0.2em] font-['Nunito']">Não segurados</p>
-            <p className="text-white text-3xl font-['Nunito'] font-semibold">{summary.uncovered}</p>
+            <p className="text-rose-200 text-xs uppercase tracking-[0.2em]">Não segurados</p>
+            <p className="text-foreground text-3xl font-semibold">{summary.uncovered}</p>
           </div>
         </div>
 
         {isLoading && (
-          <div className="rounded-3xl border border-white/10 bg-[#242424] p-8 text-center text-white/60 font-['Nunito']">
-            Carregando seguro de ministros...
+          <div role="status" className="rounded-xl border border-border bg-muted p-8 text-center text-muted-foreground">
+            Carregando seguro de ministros…
           </div>
         )}
 
         {error && !isLoading && (
-          <div className="rounded-3xl border border-rose-500/20 bg-rose-500/10 p-6 text-rose-200 font-['Nunito']">
+          <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-6 text-rose-200">
             {error}
           </div>
         )}
 
         {!isLoading && !error && (
-          <section className="rounded-3xl border border-white/10 bg-[#202020] p-5">
+          <section className="rounded-xl border border-border bg-muted p-5">
             <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
               <div>
-                <h2 className="text-white text-2xl font-['Nunito'] font-semibold mb-1">Lista de ministros</h2>
-                <p className="text-white/45 font-['Nunito']">Dados fornecidos diretamente pelo cadastro de seguros.</p>
+                <h2 className="text-foreground text-2xl font-semibold mb-1">Lista de ministros</h2>
+                <p className="text-muted-foreground">Dados fornecidos diretamente pelo cadastro de seguros.</p>
               </div>
               <div className="flex items-center gap-3 flex-wrap">
-                <div className="text-white/55 text-sm font-['Nunito']">{data.length} registros</div>
+                <div className="text-muted-foreground text-sm">{data.length} registros</div>
                 <button
                   type="button"
                   onClick={handleGeneratePdf}
                   disabled={isGeneratingPdf || data.length === 0}
-                  className="rounded-xl bg-[#017158] px-4 py-2 text-sm font-['Nunito'] text-white hover:bg-[#01906f] transition-colors disabled:opacity-50"
+                  className="rounded-xl bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
                 >
                   {isGeneratingPdf ? 'Gerando...' : 'Gerar Relatório'}
                 </button>
@@ -428,15 +428,15 @@ const getPhoneDisplay = (
                   type="button"
                   onClick={handleGenerateExcel}
                   disabled={isGeneratingExcel || data.length === 0}
-                  className="rounded-xl bg-[#017158] px-4 py-2 text-sm font-['Nunito'] text-white hover:bg-[#01906f] transition-colors disabled:opacity-50"
+                  className="rounded-xl bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
                 >
                   {isGeneratingExcel ? 'Gerando...' : 'Baixar Excel'}
                 </button>
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-white/10">
-              <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-0 bg-white/5 px-4 py-3 text-xs uppercase tracking-[0.2em] text-white/45 font-['Nunito']">
+            <div className="overflow-hidden rounded-2xl border border-border">
+              <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-0 bg-muted/50 px-4 py-3 text-xs uppercase tracking-[0.2em] text-muted-foreground">
                 <div>Nome</div>
                 <div>CPF</div>
                 <div>Telefone</div>
@@ -444,13 +444,13 @@ const getPhoneDisplay = (
                 <div>Nascimento</div>
               </div>
 
-              <div className="divide-y divide-white/10">
+              <div className="divide-y divide-border">
                 {data.length === 0 ? (
-                  <div className="px-4 py-6 text-white/60 font-['Nunito']">Nenhum ministro encontrado.</div>
+                  <div className="px-4 py-6 text-muted-foreground">Nenhum ministro encontrado.</div>
                 ) : data.map((minister, index) => (
                     <div
                       key={`${minister.cpf ?? minister.email ?? minister.fullName ?? 'minister'}-${index}`}
-                      className={`grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-0 px-4 py-4 text-sm font-['Nunito'] ${minister.insurance ? 'bg-transparent text-white' : 'bg-rose-500/10 text-rose-100'}`}
+                      className={`grid grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-0 px-4 py-4 text-sm ${minister.insurance ? 'bg-transparent text-foreground' : 'bg-rose-500/10 text-rose-100'}`}
                     >
                       <div className="pr-3">
                         <p className="font-semibold">{minister.fullName || '-'}</p>
@@ -469,10 +469,10 @@ const getPhoneDisplay = (
 
       {generatedPdfUrl && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#202020] p-6 shadow-2xl">
-            <p className="text-white/50 text-xs uppercase tracking-[0.2em] font-['Nunito'] mb-2">Relatório gerado</p>
-            <h3 className="text-white text-2xl font-['Nunito'] font-semibold mb-3">Escolha uma ação</h3>
-            <p className="text-white/60 font-['Nunito'] mb-5">
+          <div className="w-full max-w-md rounded-xl border border-border bg-muted p-6 shadow-2xl">
+            <p className="text-muted-foreground text-xs uppercase tracking-[0.2em] mb-2">Relatório gerado</p>
+            <h3 className="text-foreground text-2xl font-semibold mb-3">Escolha uma ação</h3>
+            <p className="text-muted-foreground mb-5">
               O arquivo foi criado sem área e igreja. Você pode abrir em outra guia ou baixar agora.
             </p>
 
@@ -480,14 +480,14 @@ const getPhoneDisplay = (
               <button
                 type="button"
                 onClick={() => openGeneratedPdf(generatedPdfUrl)}
-                className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-['Nunito'] text-white hover:border-white/30 transition-colors"
+                className="rounded-xl border border-border bg-muted/50 px-4 py-2 text-sm text-foreground hover:border-ring transition-colors"
               >
                 Visualizar em outra guia
               </button>
               <button
                 type="button"
                 onClick={() => downloadGeneratedPdf(generatedPdfUrl, generatedPdfName)}
-                className="rounded-xl bg-[#017158] px-4 py-2 text-sm font-['Nunito'] text-white hover:bg-[#01906f] transition-colors"
+                className="rounded-xl bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90 transition-colors"
               >
                 Baixar PDF
               </button>
@@ -495,14 +495,14 @@ const getPhoneDisplay = (
                 type="button"
                 onClick={handleGenerateExcel}
                 disabled={isGeneratingExcel}
-                className="rounded-xl bg-[#017158] px-4 py-2 text-sm font-['Nunito'] text-white hover:bg-[#01906f] transition-colors disabled:opacity-50"
+                className="rounded-xl bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
               >
                 {isGeneratingExcel ? 'Gerando...' : 'Baixar Excel'}
               </button>
               <button
                 type="button"
                 onClick={() => setGeneratedPdfUrl(null)}
-                className="rounded-xl border border-white/15 bg-transparent px-4 py-2 text-sm font-['Nunito'] text-white/70 hover:text-white transition-colors"
+                className="rounded-xl border border-border bg-transparent px-4 py-2 text-sm text-foreground/80 hover:text-foreground transition-colors"
               >
                 Fechar
               </button>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { CircleAlert as CircleAlertIcon, RefreshCw as RefreshCwIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import { useICRApi, Church } from '../hooks/useICRApi';
 import { useICRAuth } from '../contexts/ICRAuthContext';
@@ -327,8 +328,8 @@ export default function DatasMembers() {
       <ICRLayout title="Datas de Membros">
         <div className="flex items-center justify-center h-64">
           <div className="flex flex-col items-center gap-3 text-center">
-            <span className="material-icons text-red-400 text-4xl">error_outline</span>
-            <p className="text-white/60 font-['Nunito']">{error}</p>
+            <CircleAlertIcon aria-hidden className="size-10 text-destructive" />
+            <p className="text-muted-foreground">{error}</p>
           </div>
         </div>
       </ICRLayout>
@@ -342,11 +343,11 @@ export default function DatasMembers() {
         <div className="flex flex-wrap items-center gap-6">
         {!isLocalScope && (
           <div className="flex items-center gap-4">
-            <label className="text-white/70 font-['Nunito'] text-sm">Igreja:</label>
+            <label className="text-foreground/80 text-sm">Igreja:</label>
             <select
               value={selectedChurch}
               onChange={(e) => setSelectedChurch(e.target.value ? Number(e.target.value) : '')}
-              className={`${isLight ? 'bg-white border-[#cfe4dc] text-[#0f6d58]' : 'bg-[#2b2b2b] border-white/20 text-white'} border rounded-lg px-4 py-2 font-['Nunito'] focus:outline-none focus:border-[#017158]`}
+              className={`${isLight ? 'bg-card border-border text-foreground' : 'bg-card border-input text-foreground'} border rounded-lg px-4 py-2 focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40`}
             >
               <option value="">Selecione uma igreja</option>
               {scopedChurches.map((church) => (
@@ -359,11 +360,11 @@ export default function DatasMembers() {
         )}
 
         <div className="flex items-center gap-4">
-          <label className="text-white/70 font-['Nunito'] text-sm">Mês:</label>
+          <label className="text-foreground/80 text-sm">Mês:</label>
           <select
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(Number(e.target.value))}
-            className={`${isLight ? 'bg-white border-[#cfe4dc] text-[#0f6d58]' : 'bg-[#2b2b2b] border-white/20 text-white'} border rounded-lg px-4 py-2 font-['Nunito'] focus:outline-none focus:border-[#017158]`}
+            className={`${isLight ? 'bg-card border-border text-foreground' : 'bg-card border-input text-foreground'} border rounded-lg px-4 py-2 focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40`}
           >
             {MONTHS.map((month, idx) => (
               <option key={idx} value={idx + 1}>
@@ -377,22 +378,22 @@ export default function DatasMembers() {
           type="button"
           onClick={handleDownloadPdf}
           disabled={displayItems.length === 0}
-          className="rounded-xl bg-[#017158] px-4 py-2 text-sm font-['Nunito'] text-white hover:bg-[#01906f] transition-colors disabled:opacity-50"
+          className="rounded-xl bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
         >
           Baixar PDF
         </button>
       </div>
 
       {/* Abas */}
-      <div className="mb-6 flex gap-0 border-b border-white/20">
+      <div className="mb-6 flex gap-0 border-b border-input">
         {TABS.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-6 py-3 font-['Nunito'] font-semibold transition-all ${
+            className={`px-6 py-3 font-semibold transition-all ${
               activeTab === tab.id
-                ? 'text-[#017158] border-b-2 border-[#017158]'
-                : `${isLight ? 'text-[#4b7c70] hover:text-[#0f6d58]' : 'text-white/50 hover:text-white/70'}`
+                ? 'text-brand border-b-2 border-primary'
+                : `${isLight ? 'text-muted-foreground hover:text-brand' : 'text-muted-foreground hover:text-foreground/80'}`
             }`}
           >
             {tab.label}
@@ -403,14 +404,14 @@ export default function DatasMembers() {
       {/* Conteúdo */}
       {isLoading ? (
         <div className="flex items-center justify-center h-64">
-          <div className="flex flex-col items-center gap-3">
-            <span className="material-icons animate-spin text-[#017158] text-4xl">refresh</span>
-            <p className="text-white/60 font-['Nunito']">Carregando...</p>
+          <div role="status" className="flex flex-col items-center gap-3">
+            <RefreshCwIcon aria-hidden className="size-6 animate-spin motion-reduce:animate-none text-brand" />
+            <p className="text-muted-foreground">Carregando datas…</p>
           </div>
         </div>
       ) : !selectedChurch ? (
         <div className="flex items-center justify-center h-64">
-          <p className="text-white/40 font-['Nunito']">
+          <p className="text-muted-foreground">
             {isLocalScope
               ? 'Nao foi possivel resolver a igreja vinculada deste usuario.'
               : 'Selecione uma igreja para ver as datas'}
@@ -418,7 +419,7 @@ export default function DatasMembers() {
         </div>
       ) : displayItems.length === 0 ? (
         <div className="flex items-center justify-center h-64">
-          <p className="text-white/40 font-['Nunito']">
+          <p className="text-muted-foreground">
             Nenhuma{' '}
             {activeTab === 'birthday'
               ? 'aniversário'
@@ -432,35 +433,35 @@ export default function DatasMembers() {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse">
             <thead>
-              <tr className="border-b border-white/20">
-                <th className="text-left px-4 py-3 text-white/70 font-['Nunito'] font-semibold text-sm">Nome</th>
-                <th className="text-left px-4 py-3 text-white/70 font-['Nunito'] font-semibold text-sm">Célula</th>
-                <th className="text-center px-4 py-3 text-white/70 font-['Nunito'] font-semibold text-sm">Dia</th>
-                <th className="text-center px-4 py-3 text-white/70 font-['Nunito'] font-semibold text-sm">Tipo</th>
+              <tr className="border-b border-input">
+                <th className="text-left px-4 py-3 text-foreground/80 font-semibold text-sm">Nome</th>
+                <th className="text-left px-4 py-3 text-foreground/80 font-semibold text-sm">Célula</th>
+                <th className="text-center px-4 py-3 text-foreground/80 font-semibold text-sm">Dia</th>
+                <th className="text-center px-4 py-3 text-foreground/80 font-semibold text-sm">Tipo</th>
               </tr>
             </thead>
             <tbody>
               {displayItems.map((item, idx) => (
                 <tr
                   key={`${item.type}-${idx}`}
-                  className={`border-b ${isLight ? 'border-[#dbeae4] hover:bg-[#f2f8f5]' : 'border-white/10 hover:bg-white/5'} transition-colors ${
+                  className={`border-b border-border hover:bg-muted transition-colors ${
                     item.type === 'birthday'
                       ? ''
                       : isLight ? 'bg-[#fdf1f7]' : 'bg-pink-500/5'
                   }`}
                 >
-                  <td className="px-4 py-3 text-white font-['Nunito'] font-medium">
+                  <td className="px-4 py-3 text-foreground font-medium">
                     {item.name}
                   </td>
-                  <td className="px-4 py-3 text-white/70 font-['Nunito'] text-sm">
+                  <td className="px-4 py-3 text-foreground/80 text-sm">
                     {item.cellName || '—'}
                   </td>
-                  <td className="px-4 py-3 text-center text-[#017158] font-['Nunito'] font-semibold text-lg">
+                  <td className="px-4 py-3 text-center text-brand font-semibold text-lg">
                     {getDayString(item.date)}
                   </td>
                   <td className="px-4 py-3 text-center">
                     <span
-                      className={`inline-block px-3 py-1 rounded-full text-xs font-['Nunito'] font-medium ${
+                      className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${
                         item.type === 'birthday'
                           ? isLight ? 'bg-[#d9eaff] text-[#225d98]' : 'bg-blue-500/30 text-blue-200'
                           : isLight ? 'bg-[#f8dbe9] text-[#8f2f63]' : 'bg-pink-500/30 text-pink-200'

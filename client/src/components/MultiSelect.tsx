@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { X as XIcon } from 'lucide-react';
 import SmartSelect, { SmartSelectOption } from './SmartSelect';
 
 interface MultiSelectProps {
@@ -89,7 +90,7 @@ export default function MultiSelect({
 
   return (
     <div className={`relative ${className}`}>
-      <label className="text-white/70 text-sm font-['Nunito'] block mb-1">
+      <label className="text-foreground/80 text-sm block mb-1">
         {label}
       </label>
       
@@ -101,16 +102,16 @@ export default function MultiSelect({
             return (
               <span
                 key={id}
-                className="inline-flex items-center gap-1 px-3 py-1 bg-[#017158]/20 border border-[#017158]/30 rounded-lg text-white text-sm font-['Nunito']"
+                className="inline-flex items-center gap-1 px-3 py-1 bg-accent border border-primary/30 rounded-lg text-white text-sm"
               >
                 <span className="truncate max-w-[200px]">{item?.name || `ID ${id}`}</span>
                 <button
                   type="button"
                   onClick={() => handleRemove(id)}
-                  className="hover:text-red-400 transition-colors flex-shrink-0"
+                  className="hover:text-destructive transition-colors flex-shrink-0"
                   disabled={disabled}
                 >
-                  <span className="material-icons text-sm">close</span>
+                  <XIcon aria-hidden className="size-4" />
                 </button>
               </span>
             );

@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useState, ReactNode } from 'react';
 import { toast } from 'sonner';
+import { AlertTriangle, Eye, Inbox, Pencil, Plus, RefreshCw, Search, Trash2, Users, X, type LucideIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { isPermissionError } from '@/lib/utils';
 import PermissionDeniedError from './PermissionDeniedError';
 
@@ -41,6 +52,18 @@ interface CRUDTableProps<T extends { id: number }> {
     onPageSizeChange: (size: number) => void;
     pageSizeOptions?: number[];
   };
+}
+
+// Páginas antigas passam nomes de Material Icons em viewIcon; mapeamos para lucide.
+const VIEW_ICONS: Record<string, LucideIcon> = { visibility: Eye, groups: Users };
+
+const pagerSelectClass =
+  'h-9 rounded-md border border-input bg-background px-2.5 text-sm text-foreground disabled:opacity-50 pointer-coarse:h-11';
+
+function PagerButton({ className = '', ...props }: React.ComponentProps<'button'>) {
+  return (
+    <Button type="button" variant="outline" size="sm" className={className} {...props} />
+  );
 }
 
 export default function CRUDTable<T extends { id: number }>({
@@ -175,36 +198,33 @@ export default function CRUDTable<T extends { id: number }>({
     if (isServerPagination && serverPagination) {
       return (
         <div className={wrapperClassName}>
-          <p className="text-white/50 font-['Nunito'] text-sm">
-            Mostrando {serverShowingStart}-{serverShowingEnd} | Página {serverPagination.currentPage}
+          <p className="text-sm text-muted-foreground tabular-nums">
+            Mostrando {serverShowingStart}–{serverShowingEnd} · Página {serverPagination.currentPage}
           </p>
           <div className="flex items-center gap-2 flex-wrap justify-end">
-            <label className="text-white/60 font-['Nunito'] text-sm">Itens por página</label>
+            <label htmlFor="crud-page-size-server" className="text-sm text-muted-foreground">Itens por página</label>
             <select
+              id="crud-page-size-server"
               value={serverPagination.pageSize}
               onChange={(e) => serverPagination.onPageSizeChange(Number(e.target.value))}
-              className="bg-[#2b2b2b] border border-white/20 rounded-lg px-3 py-1.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158]"
+              className={pagerSelectClass}
             >
               {serverPageSizeOptions.map((size) => (
                 <option key={size} value={size}>{size}</option>
               ))}
             </select>
-            <button
-              type="button"
+            <PagerButton
               onClick={() => serverPagination.onPageChange(Math.max(1, serverPagination.currentPage - 1))}
               disabled={serverPagination.currentPage === 1}
-              className="px-3 py-1.5 rounded-lg border border-white/20 text-white/70 hover:text-white hover:border-white/40 transition-colors font-['Nunito'] text-sm disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Anterior
-            </button>
-            <button
-              type="button"
+            </PagerButton>
+            <PagerButton
               onClick={() => serverPagination.onPageChange(serverPagination.currentPage + 1)}
               disabled={!serverPagination.hasNextPage}
-              className="px-3 py-1.5 rounded-lg border border-white/20 text-white/70 hover:text-white hover:border-white/40 transition-colors font-['Nunito'] text-sm disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Próxima
-            </button>
+            </PagerButton>
           </div>
         </div>
       );
@@ -212,12 +232,13 @@ export default function CRUDTable<T extends { id: number }>({
 
     return (
       <div className={wrapperClassName}>
-        <p className="text-white/50 font-['Nunito'] text-sm">
-          Mostrando {showingStart}-{showingEnd} de {filteredData.length}
+        <p className="text-sm text-muted-foreground tabular-nums">
+          Mostrando {showingStart}–{showingEnd} de {filteredData.length}
         </p>
         <div className="flex items-center gap-2 flex-wrap justify-end">
-          <label className="text-white/60 font-['Nunito'] text-sm">Itens por página</label>
+          <label htmlFor="crud-page-size" className="text-sm text-muted-foreground">Itens por página</label>
           <select
+            id="crud-page-size"
             value={pageSize}
             onChange={(e) => {
               const nextSize = Number(e.target.value);
@@ -227,47 +248,54 @@ export default function CRUDTable<T extends { id: number }>({
               setCurrentPage(1);
             }}
             disabled={!onPageSizeChange}
-            className="bg-[#2b2b2b] border border-white/20 rounded-lg px-3 py-1.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+            className={pagerSelectClass}
           >
             {localPageSizeOptions.map((size) => (
               <option key={size} value={size}>{size}</option>
             ))}
           </select>
-          <button
-            type="button"
+          <PagerButton
             onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
             disabled={currentPage === 1}
-            className="px-3 py-1.5 rounded-lg border border-white/20 text-white/70 hover:text-white hover:border-white/40 transition-colors font-['Nunito'] text-sm disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Anterior
-          </button>
-          <span className="text-white/60 font-['Nunito'] text-sm min-w-[96px] text-center">
+          </PagerButton>
+          <span className="text-sm text-muted-foreground min-w-[6.5rem] text-center tabular-nums">
             Página {currentPage} de {totalPages}
           </span>
-          <button
-            type="button"
+          <PagerButton
             onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
             disabled={currentPage >= totalPages}
-            className="px-3 py-1.5 rounded-lg border border-white/20 text-white/70 hover:text-white hover:border-white/40 transition-colors font-['Nunito'] text-sm disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Próxima
-          </button>
+          </PagerButton>
         </div>
       </div>
     );
   };
 
+  const hasActions = Boolean(onView || onEdit || onDelete);
+  const ViewIcon = VIEW_ICONS[viewIcon] ?? Eye;
+  const actionBtn =
+    'grid size-9 place-items-center rounded-md text-muted-foreground transition-colors pointer-coarse:size-11 [&_svg]:size-[18px]';
+  const hasSearch = search.length > 0;
+
+  const clearSearch = () => {
+    setSearch('');
+    onSearch?.('');
+  };
+
   return (
     <div>
-      {/* Sticky top controls */}
-      <div className="sticky top-0 z-30 -mx-2 sm:-mx-4 lg:-mx-6 px-2 sm:px-4 lg:px-6 pt-2 sm:pt-3 lg:pt-4 mb-4 bg-[#1c1c1c]/95 backdrop-blur border-b border-white/10">
+      {/* Barra superior fixa: filtros, busca e ação principal */}
+      <div className="sticky top-0 z-30 -mx-2 sm:-mx-4 lg:-mx-6 px-2 sm:px-4 lg:px-6 pt-2 sm:pt-3 lg:pt-4 mb-4 bg-background/95 border-b border-border">
         {topContent && <div className="mb-3">{topContent}</div>}
 
         <div className="flex items-center justify-between mb-3 gap-3 flex-wrap">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 flex-wrap">
             {searchable && (
               <div className="relative">
-                <span className="material-icons absolute left-3 top-1/2 -translate-y-1/2 text-white/40 text-[18px]">search</span>
+                <Search aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                 <input
                   type="text"
                   value={search}
@@ -278,125 +306,159 @@ export default function CRUDTable<T extends { id: number }>({
                     }
                   }}
                   placeholder={searchPlaceholder}
-                  className="bg-[#2b2b2b] border border-white/20 rounded-lg pl-9 pr-4 py-2 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] transition-colors w-64"
+                  aria-label={`Buscar em ${title}`}
+                  className="h-9 w-full sm:w-72 rounded-md border border-input bg-card pl-9 pr-9 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 pointer-coarse:h-11"
                 />
+                {hasSearch && (
+                  <button
+                    type="button"
+                    onClick={clearSearch}
+                    aria-label="Limpar busca"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 grid size-7 place-items-center rounded text-muted-foreground hover:text-foreground"
+                  >
+                    <X aria-hidden className="size-4" />
+                  </button>
+                )}
               </div>
             )}
             {onRefresh && (
-              <button
-                onClick={onRefresh}
-                className="flex items-center gap-1 px-3 py-2 rounded-lg bg-[#2b2b2b] border border-white/20 text-white/60 hover:text-white hover:border-[#017158] transition-colors text-sm font-['Nunito']"
-              >
-                <span className="material-icons text-[16px]">refresh</span>
+              <Button type="button" variant="ghost" size="sm" onClick={onRefresh} className="text-muted-foreground">
+                <RefreshCw aria-hidden />
                 Atualizar
-              </button>
+              </Button>
             )}
           </div>
           {onAdd && (
-            <button
-              onClick={onAdd}
-              className="flex items-center gap-2 px-4 py-2 bg-[#017158] hover:bg-[#01a07e] text-white rounded-lg transition-colors font-['Nunito'] text-sm font-medium"
-            >
-              <span className="material-icons text-[18px]">add</span>
+            <Button type="button" onClick={onAdd}>
+              <Plus aria-hidden />
               {addLabel}
-            </button>
+            </Button>
           )}
         </div>
 
         {showPaginationControls && renderPaginationControls('mb-3 flex items-center justify-between gap-3 flex-wrap')}
       </div>
 
-      {/* Table */}
-      <div className="bg-[#2b2b2b] rounded-xl overflow-hidden">
+      {/* Tabela */}
+      <div className="bg-card border border-border rounded-xl overflow-hidden" aria-busy={isLoading || undefined}>
         {isLoading ? (
-          <div className="flex items-center justify-center py-16">
-            <div className="flex flex-col items-center gap-3">
-              <span className="material-icons animate-spin text-[#017158] text-3xl">refresh</span>
-              <p className="text-white/50 font-['Nunito'] text-sm">Carregando...</p>
-            </div>
+          <div role="status" aria-label="Carregando registros" className="divide-y divide-border">
+            {Array.from({ length: 6 }).map((_, row) => (
+              <div key={row} className="flex items-center gap-6 px-4 py-4">
+                {columns.slice(0, 5).map((col, i) => (
+                  <Skeleton key={String(col.key)} className={`h-4 ${i === 0 ? 'w-40' : 'w-24'} max-w-full`} />
+                ))}
+              </div>
+            ))}
+            <span className="sr-only">Carregando registros…</span>
           </div>
         ) : error ? (
           isPermissionError(new Error(error)) ? (
             <PermissionDeniedError message={error} compact={true} />
           ) : (
-            <div className="flex items-center justify-center py-16">
-              <div className="flex flex-col items-center gap-3 text-center">
-                <span className="material-icons text-red-400 text-3xl">error_outline</span>
-                <p className="text-white/60 font-['Nunito'] text-sm">{error}</p>
+            <div role="alert" className="flex flex-col items-center gap-3 px-6 py-14 text-center">
+              <AlertTriangle aria-hidden className="size-8 text-destructive" />
+              <div>
+                <p className="font-semibold text-foreground">Não foi possível carregar os dados</p>
+                <p className="mt-1 text-sm text-muted-foreground max-w-md">{error}</p>
               </div>
+              {onRefresh && (
+                <Button type="button" variant="outline" size="sm" onClick={onRefresh}>
+                  <RefreshCw aria-hidden />
+                  Tentar novamente
+                </Button>
+              )}
             </div>
           )
         ) : filteredData.length === 0 ? (
-          <div className="flex items-center justify-center py-16">
-            <div className="flex flex-col items-center gap-3 text-center">
-              <span className="material-icons text-white/20 text-4xl">inbox</span>
-              <p className="text-white/40 font-['Nunito'] text-sm">{emptyMessage}</p>
+          <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
+            <Inbox aria-hidden className="size-8 text-muted-foreground" />
+            <div>
+              <p className="font-semibold text-foreground">{emptyMessage}</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {hasSearch
+                  ? 'Nenhum resultado para essa busca. Revise o termo ou limpe a busca.'
+                  : 'Quando houver registros, eles aparecerão aqui.'}
+              </p>
             </div>
+            {hasSearch ? (
+              <Button type="button" variant="outline" size="sm" onClick={clearSearch}>Limpar busca</Button>
+            ) : (
+              onAdd && (
+                <Button type="button" size="sm" onClick={onAdd}>
+                  <Plus aria-hidden />
+                  {addLabel}
+                </Button>
+              )
+            )}
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full min-w-[40rem] text-sm">
+              <caption className="sr-only">{title}</caption>
               <thead>
-                <tr className="border-b border-white/10">
+                <tr className="border-b border-border bg-muted/60">
                   {columns.map((col) => (
                     <th
                       key={String(col.key)}
-                      className="text-left px-4 py-3 text-white/60 font-['Nunito'] text-xs font-semibold uppercase tracking-wider"
+                      scope="col"
+                      className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground whitespace-nowrap"
                     >
                       {col.label}
                     </th>
                   ))}
-                  {(onView || onEdit || onDelete) && (
-                    <th className="text-right px-4 py-3 text-white/60 font-['Nunito'] text-xs font-semibold uppercase tracking-wider">
+                  {hasActions && (
+                    <th scope="col" className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">
                       Ações
                     </th>
                   )}
                 </tr>
               </thead>
               <tbody>
-                {paginatedData.map((item, idx) => (
+                {paginatedData.map((item) => (
                   <tr
                     key={item.id}
-                    className={`border-b border-white/5 hover:bg-white/5 transition-colors ${
-                      idx % 2 === 0 ? 'bg-transparent' : 'bg-white/[0.02]'
-                    }`}
+                    className="group border-b border-border last:border-b-0 transition-colors hover:bg-muted"
                   >
                     {columns.map((col) => (
-                      <td
-                        key={String(col.key)}
-                        className="px-4 py-3 text-white/80 font-['Nunito'] text-sm"
-                      >
+                      <td key={String(col.key)} className="px-4 py-3 text-foreground align-middle">
                         {getCellValue(item, col)}
                       </td>
                     ))}
-                    {(onView || onEdit || onDelete) && (
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-2">
+                    {hasActions && (
+                      <td className="sticky right-0 bg-card group-hover:bg-muted px-2 py-2 text-right transition-colors">
+                        <div className="flex items-center justify-end gap-0.5">
                           {onView && (
                             <button
+                              type="button"
                               onClick={() => onView(item)}
-                              className="p-1.5 rounded-lg text-white/40 hover:text-[#017158] hover:bg-[#017158]/10 transition-colors"
+                              className={`${actionBtn} hover:bg-accent hover:text-brand`}
                               title={viewLabel}
+                              aria-label={viewLabel}
                             >
-                              <span className="material-icons text-[18px]">{viewIcon}</span>
+                              <ViewIcon aria-hidden />
                             </button>
                           )}
                           {onEdit && (
                             <button
+                              type="button"
                               onClick={() => onEdit(item)}
-                              className="p-1.5 rounded-lg text-white/40 hover:text-[#017158] hover:bg-[#017158]/10 transition-colors"
+                              className={`${actionBtn} hover:bg-accent hover:text-brand`}
                               title="Editar"
+                              aria-label="Editar"
                             >
-                              <span className="material-icons text-[18px]">edit</span>
+                              <Pencil aria-hidden />
                             </button>
                           )}
                           {onDelete && (
                             <button
+                              type="button"
                               onClick={() => setDeleteConfirm(item)}
-                              className="p-1.5 rounded-lg text-white/40 hover:text-red-400 hover:bg-red-400/10 transition-colors"
+                              className={`${actionBtn} hover:bg-destructive/10 hover:text-destructive`}
                               title="Excluir"
+                              aria-label="Excluir"
                             >
-                              <span className="material-icons text-[18px]">delete</span>
+                              <Trash2 aria-hidden />
                             </button>
                           )}
                         </div>
@@ -412,34 +474,30 @@ export default function CRUDTable<T extends { id: number }>({
 
       {showPaginationControls && renderPaginationControls('mt-4 flex items-center justify-between gap-3 flex-wrap')}
 
-      {/* Delete confirmation modal */}
-      {deleteConfirm && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#2b2b2b] rounded-xl p-6 max-w-sm w-full shadow-2xl">
-            <div className="flex items-center gap-3 mb-4">
-              <span className="material-icons text-red-400 text-2xl">warning</span>
-              <h3 className="text-white font-['Nunito'] font-semibold text-lg">Confirmar exclusão</h3>
-            </div>
-            <p className="text-white/60 font-['Nunito'] text-sm mb-6">
-              Tem certeza que deseja excluir este registro? Esta ação não pode ser desfeita.
-            </p>
-            <div className="flex gap-3 justify-end">
-              <button
-                onClick={() => setDeleteConfirm(null)}
-                className="px-4 py-2 rounded-lg border border-white/20 text-white/60 hover:text-white hover:border-white/40 transition-colors font-['Nunito'] text-sm"
-              >
-                Cancelar
-              </button>
-              <button
-                onClick={() => handleDelete(deleteConfirm)}
-                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors font-['Nunito'] text-sm font-medium"
-              >
-                Excluir
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Confirmação de exclusão */}
+      <AlertDialog open={deleteConfirm !== null} onOpenChange={(open) => { if (!open) setDeleteConfirm(null); }}>
+        <AlertDialogContent className="sm:max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir este registro?</AlertDialogTitle>
+            <AlertDialogDescription>
+              O registro será removido de {title.toLowerCase()} e não poderá ser recuperado.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <Button type="button" variant="outline" onClick={() => setDeleteConfirm(null)}>
+              Manter registro
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => deleteConfirm && handleDelete(deleteConfirm)}
+            >
+              <Trash2 aria-hidden />
+              Excluir
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

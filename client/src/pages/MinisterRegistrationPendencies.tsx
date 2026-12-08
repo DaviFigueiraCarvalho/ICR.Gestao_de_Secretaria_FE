@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { X as XIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import AddressFormFields, { type AddressFormValue } from '../components/AddressFormFields';
 import { useICRApi } from '../hooks/useICRApi';
@@ -64,24 +65,24 @@ export default function MinisterRegistrationPendencies() {
   return (
     <ICRLayout title="Pendências Ministeriais">
       <div className="space-y-5">
-        <div className="rounded-xl bg-[#2b2b2b] p-5 border border-white/10">
-          <h2 className="text-white font-['Nunito'] text-xl font-semibold">Cadastros ministeriais pendentes</h2>
-          <p className="mt-2 text-white/60 font-['Nunito'] text-sm">
+        <div className="rounded-xl bg-card p-5 border border-border">
+          <h2 className="text-foreground text-xl font-semibold">Cadastros ministeriais pendentes</h2>
+          <p className="mt-2 text-muted-foreground text-sm">
             Entre em contato, peça os dados abaixo e peça à pessoa para copiar, preencher e enviar a mensagem pelo próprio WhatsApp.
             Antes de criar o cadastro, confira o CPF na consulta pública da Receita Federal.
           </p>
         </div>
 
         {loading ? (
-          <div className="rounded-xl bg-[#2b2b2b] p-8 text-center text-white/60">Carregando pendências...</div>
+          <div role="status" className="rounded-xl border border-border bg-card p-8 text-center text-muted-foreground">Carregando pendências…</div>
         ) : error ? (
-          <div className="rounded-xl bg-[#2b2b2b] p-8 text-center text-red-300">{error}</div>
+          <div className="rounded-xl bg-card p-8 text-center text-destructive">{error}</div>
         ) : items.length === 0 ? (
-          <div className="rounded-xl bg-[#2b2b2b] p-8 text-center text-white/60">Não há cadastros ministeriais pendentes.</div>
+          <div className="rounded-xl bg-card p-8 text-center text-muted-foreground">Não há cadastros ministeriais pendentes.</div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-white/10">
-            <table className="min-w-full text-sm font-['Nunito']">
-              <thead className="bg-[#2b2b2b] text-white/60 text-left">
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <table className="min-w-full text-sm">
+              <thead className="bg-card text-muted-foreground text-left">
                 <tr>
                   <th className="px-4 py-3">ID do membro</th>
                   <th className="px-4 py-3">Nome completo</th>
@@ -90,7 +91,7 @@ export default function MinisterRegistrationPendencies() {
                   <th className="px-4 py-3 text-right">Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/10 bg-[#1c1c1c] text-white">
+              <tbody className="divide-y divide-border bg-background text-foreground">
                 {items.map((item) => (
                   <tr key={item.memberId}>
                     <td className="px-4 py-3">{item.memberId}</td>
@@ -99,10 +100,10 @@ export default function MinisterRegistrationPendencies() {
                     <td className="px-4 py-3">{item.memberRoleName}</td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-2">
-                        <button onClick={() => handleContact(item)} className="rounded-lg border border-[#017158] px-3 py-2 text-[#4fd6b5] hover:bg-[#017158]/20">
+                        <button onClick={() => handleContact(item)} className="rounded-lg border border-primary px-3 py-2 text-brand hover:bg-accent">
                           Entrar em contato
                         </button>
-                        <button onClick={() => handleCreateMinister(item.memberId)} className="rounded-lg bg-[#017158] px-3 py-2 text-white hover:bg-[#01a07e]">
+                        <button onClick={() => handleCreateMinister(item.memberId)} className="rounded-lg bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90">
                           Criar ministro
                         </button>
                       </div>
@@ -164,13 +165,13 @@ function QuickMinisterModal({ memberId, memberName, onClose, onCreated }: { memb
   };
 
   return <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-    <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-[#2b2b2b] p-6 shadow-2xl">
-      <div className="mb-5 flex items-center justify-between"><div><h3 className="font-['Nunito'] text-lg font-semibold text-white">Novo Ministro</h3><p className="text-sm text-white/55">{memberName} · membro #{memberId}</p></div><button onClick={onClose} className="text-white/50 hover:text-white"><span className="material-icons">close</span></button></div>
+    <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-card p-6 shadow-2xl">
+      <div className="mb-5 flex items-center justify-between"><div><h3 className=" text-lg font-semibold text-foreground">Novo Ministro</h3><p className="text-sm text-muted-foreground">{memberName} · membro #{memberId}</p></div><button onClick={onClose} className="text-muted-foreground hover:text-foreground"><XIcon aria-hidden className="size-5" /></button></div>
       <div className="grid grid-cols-2 gap-3">
-        {([['CPF', 'cpf', '000.000.000-00'], ['E-mail', 'email', 'email@exemplo.com'], ['Validade Carteira', 'cardValidity', ''], ['Ordenação Presbítero', 'presbiterOrdinationDate', ''], ['Ordenação a Pastor', 'ministerOrdinationDate', '']] as const).map(([label, field, placeholder]) => <label key={field} className={`font-['Nunito'] text-sm text-white/70 ${field === 'email' ? 'col-span-2' : ''}`}>{label}<input type={field === 'cardValidity' || field === 'presbiterOrdinationDate' || field === 'ministerOrdinationDate' ? 'date' : field === 'email' ? 'email' : 'text'} value={form[field]} onChange={(event) => setField(field, event.target.value)} placeholder={placeholder} className="mt-1 w-full rounded-lg border border-white/20 bg-[#1c1c1c] px-4 py-2.5 text-white focus:border-[#017158] focus:outline-none" /></label>)}
+        {([['CPF', 'cpf', '000.000.000-00'], ['E-mail', 'email', 'email@exemplo.com'], ['Validade Carteira', 'cardValidity', ''], ['Ordenação Presbítero', 'presbiterOrdinationDate', ''], ['Ordenação a Pastor', 'ministerOrdinationDate', '']] as const).map(([label, field, placeholder]) => <label key={field} className={` text-sm text-foreground/80 ${field === 'email' ? 'col-span-2' : ''}`}>{label}<input type={field === 'cardValidity' || field === 'presbiterOrdinationDate' || field === 'ministerOrdinationDate' ? 'date' : field === 'email' ? 'email' : 'text'} value={form[field]} onChange={(event) => setField(field, event.target.value)} placeholder={placeholder} className="mt-1 w-full rounded-lg border border-input bg-background px-4 py-2.5 text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 focus:outline-none" /></label>)}
       </div>
-      <div className="mt-4 border-t border-white/10 pt-4"><AddressFormFields value={form} onChange={updateAddress} /></div>
-      <div className="mt-6 flex justify-end gap-3"><button onClick={onClose} className="rounded-lg border border-white/20 px-4 py-2 text-white/70">Cancelar</button><button onClick={save} disabled={saving} className="rounded-lg bg-[#017158] px-4 py-2 text-white disabled:opacity-50">{saving ? 'Salvando...' : 'Salvar'}</button></div>
+      <div className="mt-4 border-t border-border pt-4"><AddressFormFields value={form} onChange={updateAddress} /></div>
+      <div className="mt-6 flex justify-end gap-3"><button onClick={onClose} className="rounded-lg border border-input px-4 py-2 text-foreground/80">Cancelar</button><button onClick={save} disabled={saving} className="rounded-lg bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50">{saving ? 'Salvando...' : 'Salvar'}</button></div>
     </div>
   </div>;
 }

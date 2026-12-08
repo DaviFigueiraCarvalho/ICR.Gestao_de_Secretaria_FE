@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { X as XIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import CRUDTable, { Column } from '../components/CRUDTable';
 import SmartSelect from '../components/SmartSelect';
@@ -451,29 +452,29 @@ export default function Celulas() {
 
       {showModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#2b2b2b] rounded-xl p-6 max-w-md w-full shadow-2xl">
+          <div className="bg-card rounded-xl p-6 max-w-md w-full shadow-2xl">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-white font-['Nunito'] font-semibold text-lg">
+              <h3 className="text-foreground font-semibold text-lg">
                 {editItem ? 'Editar Célula' : 'Nova Célula'}
               </h3>
-              <button onClick={() => setShowModal(false)} className="text-white/40 hover:text-white transition-colors">
-                <span className="material-icons">close</span>
+              <button onClick={() => setShowModal(false)} className="text-muted-foreground hover:text-foreground transition-colors">
+                <XIcon aria-hidden className="size-5" />
               </button>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Nome *</label>
+                <label className="text-foreground/80 text-sm block mb-1">Nome *</label>
                 <input type="text" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}
-                  className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158]"
+                  className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
                   placeholder="Nome da célula" />
               </div>
               <div>
-                <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Tipo</label>
+                <label className="text-foreground/80 text-sm block mb-1">Tipo</label>
                 <select
                   value={form.type}
                   onChange={e => setForm({ ...form, type: e.target.value === '' ? '' : Number(e.target.value) })}
-                  className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white focus:border-[#017158] outline-none"
+                  className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 outline-none"
                 >
                   <option value="">Selecione um tipo</option>
                   {CELL_TYPE_OPTIONS.map((cellType) => (
@@ -509,11 +510,11 @@ export default function Celulas() {
 
             <div className="flex gap-3 justify-end mt-6">
               <button onClick={() => setShowModal(false)}
-                className="px-4 py-2 rounded-lg border border-white/20 text-white/60 hover:text-white hover:border-white/40 transition-colors font-['Nunito'] text-sm">
+                className="px-4 py-2 rounded-lg border border-input text-muted-foreground hover:text-foreground hover:border-ring transition-colors text-sm">
                 Cancelar
               </button>
               <button onClick={handleSave} disabled={saving}
-                className="px-4 py-2 rounded-lg bg-[#017158] hover:bg-[#01a07e] text-white transition-colors font-['Nunito'] text-sm font-medium disabled:opacity-50">
+                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors text-sm font-medium disabled:opacity-50">
                 {saving ? 'Salvando...' : 'Salvar'}
               </button>
             </div>

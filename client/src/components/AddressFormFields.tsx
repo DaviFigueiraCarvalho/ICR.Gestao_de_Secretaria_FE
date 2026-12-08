@@ -75,14 +75,14 @@ export default function AddressFormFields({ value, onChange, disabled = false, r
   };
 
   const input = (label: string, field: keyof AddressFormValue, className = '', props: InputHTMLAttributes<HTMLInputElement> = {}) => (
-    <label className={`text-white/70 text-sm font-['Nunito'] ${className}`}>
+    <label className={`text-foreground/80 text-sm ${className}`}>
       {label}
       <input
         {...props}
         disabled={disabled || props.disabled}
         value={value[field] || ''}
         onChange={(event) => setField(field, event.target.value)}
-        className="mt-1 w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+        className="mt-1 w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
       />
     </label>
   );
@@ -100,8 +100,8 @@ export default function AddressFormFields({ value, onChange, disabled = false, r
         disabled={disabled}
         required={required}
       />
-      <label className="text-white/70 text-sm font-['Nunito']">
-        {countryCode === 'BR' ? 'CEP' : 'Código postal'} {countryCode === 'BR' && cepLoading && <span className="text-[#017158] text-xs">buscando...</span>}
+      <label className="text-foreground/80 text-sm">
+        {countryCode === 'BR' ? 'CEP' : 'Código postal'} {countryCode === 'BR' && cepLoading && <span className="text-brand text-xs">buscando...</span>}
         <input
           disabled={disabled || cepLoading}
           value={formatPostalCode(countryCode, value.postalCode || '')}
@@ -109,9 +109,9 @@ export default function AddressFormFields({ value, onChange, disabled = false, r
           inputMode={countryCode === 'BR' ? 'numeric' : 'text'}
           maxLength={countryCode === 'BR' ? 9 : 24}
           placeholder={countryCode === 'BR' ? '00000-000' : 'Informe o código postal'}
-          className="mt-1 w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+          className="mt-1 w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
         />
-        {countryCode === 'BR' && cepError && <p className="mt-1 text-xs text-red-400">{cepError}</p>}
+        {countryCode === 'BR' && cepError && <p className="mt-1 text-xs text-destructive">{cepError}</p>}
       </label>
       {input('Número', 'number', '', { placeholder: 'Nº' })}
       {input('Rua', 'street', 'col-span-2', { placeholder: 'Nome da rua' })}

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ExternalLink as ExternalLinkIcon, X as XIcon } from 'lucide-react';
 import ICRLayout from '../components/ICRLayout';
 import CRUDTable, { Column } from '../components/CRUDTable';
 import SmartSelect from '../components/SmartSelect';
@@ -827,21 +828,21 @@ export default function Familias() {
 
       {showModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#2b2b2b] rounded-xl p-6 max-w-4xl w-full shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-card rounded-xl p-6 max-w-4xl w-full shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-white font-['Nunito'] font-semibold text-lg">
+              <h3 className="text-foreground font-semibold text-lg">
                 {editItem ? 'Editar Família' : 'Nova Família'}
               </h3>
-              <button onClick={() => setShowModal(false)} className="text-white/40 hover:text-white transition-colors">
-                <span className="material-icons">close</span>
+              <button onClick={() => setShowModal(false)} className="text-muted-foreground hover:text-foreground transition-colors">
+                <XIcon aria-hidden className="size-5" />
               </button>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Nome *</label>
+                <label className="text-foreground/80 text-sm block mb-1">Nome *</label>
                 <input type="text" value={form.name} onChange={e => setF('name', e.target.value)}
-                  className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158]"
+                  className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
                   placeholder="Nome da família" />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -906,18 +907,18 @@ export default function Familias() {
 
               {!editItem && (
                 <div className="space-y-4 pt-2">
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-4">
+                  <div className="rounded-xl border border-border bg-muted/50 p-4 space-y-4">
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <p className="text-white font-['Nunito'] font-semibold text-sm">Criar marido</p>
-                        <p className="text-white/45 font-['Nunito'] text-xs mt-1">O membro será criado e marcado como marido da família.</p>
+                        <p className="text-foreground font-semibold text-sm">Criar marido</p>
+                        <p className="text-muted-foreground text-xs mt-1">O membro será criado e marcado como marido da família.</p>
                       </div>
-                      <label className="inline-flex items-center gap-2 text-white/70 text-sm font-['Nunito'] cursor-pointer">
+                      <label className="inline-flex items-center gap-2 text-foreground/80 text-sm cursor-pointer">
                         <input
                           type="checkbox"
                           checked={createManMember}
                           onChange={(event) => setCreateManMember(event.target.checked)}
-                          className="h-4 w-4 rounded border-white/30 bg-[#1c1c1c] text-[#017158] focus:ring-[#017158]"
+                          className="h-4 w-4 rounded border-input bg-background text-brand focus-visible:ring-ring"
                         />
                         Ativar
                       </label>
@@ -927,13 +928,13 @@ export default function Familias() {
                       <div className="flex flex-col gap-1">
                         <div className="flex gap-3 items-start">
                           <div className="flex-1">
-                            <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Nome do marido *</label>
+                            <label className="text-foreground/80 text-sm block mb-1">Nome do marido *</label>
                             <input
                               type="text"
                               value={manDraft.name}
                               onChange={(event) => setManDraft((prev) => ({ ...prev, name: event.target.value }))}
                               disabled={!createManMember}
-                              className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+                              className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
                               placeholder="Nome do marido"
                             />
                           </div>
@@ -956,7 +957,7 @@ export default function Familias() {
                             />
                           </div>
                           <div className="flex-1">
-                            <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Telefone</label>
+                            <label className="text-foreground/80 text-sm block mb-1">Telefone</label>
                             <input
                               type="text"
                               value={formatPhoneNumber(manDraft.phoneCountryCode, manDraft.cellPhone)}
@@ -966,10 +967,10 @@ export default function Familias() {
                               }}
                               onBlur={() => setManPhoneError(validatePhoneNumber(manDraft.phoneCountryCode, manDraft.cellPhone))}
                               disabled={!createManMember}
-                              className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+                              className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
                               placeholder="Opcional"
                             />
-                            {manPhoneError && <p className="mt-1 text-xs text-red-400 font-['Nunito']">{manPhoneError}</p>}
+                            {manPhoneError && <p className="mt-1 text-xs text-destructive">{manPhoneError}</p>}
                           </div>
                         </div>
                       </div>
@@ -978,23 +979,23 @@ export default function Familias() {
                       <div className="flex flex-col gap-1">
                         <div className="flex gap-3 items-start">
                           <div className="flex-1">
-                            <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Nascimento</label>
+                            <label className="text-foreground/80 text-sm block mb-1">Nascimento</label>
                             <div className="flex gap-2">
                               <input
                                 type="date"
                                 value={manDraft.birthDate}
                                 onChange={(event) => setManDraft((prev) => ({ ...prev, birthDate: event.target.value }))}
                                 disabled={!createManMember}
-                                className="flex-1 bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+                                className="flex-1 bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
                               />
                               <button
                                 type="button"
                                 onClick={handleManBirthDatePaste}
                                 disabled={!createManMember}
-                                className="px-3 py-2.5 bg-[#1c1c1c] border border-white/20 rounded-lg hover:border-[#017158] disabled:opacity-50 shrink-0"
+                                className="px-3 py-2.5 bg-background border border-input rounded-lg hover:border-ring disabled:opacity-50 shrink-0"
                                 title="Colar data"
                               >
-                                <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-4 h-4 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m0 0V3a2 2 0 00-2-2h-2a2 2 0 00-2 2v2z" />
                                 </svg>
                               </button>
@@ -1023,24 +1024,24 @@ export default function Familias() {
                     </div>
 
                     {isFederationScope && shouldAutoCreateMinister(manDraft.role) && (
-                      <div className="border-t border-white/10 pt-4 space-y-4">
+                      <div className="border-t border-border pt-4 space-y-4">
                         <div className="flex items-center justify-between gap-3">
-                          <p className="text-white/50 text-xs font-['Nunito'] uppercase tracking-wider">Dados de Ministro do marido</p>
+                          <p className="text-muted-foreground text-xs">Dados de Ministro do marido</p>
                           <a
                             href={RECEITA_CPF_URL}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 rounded-md border border-white/15 px-2 py-1 text-[11px] font-['Nunito'] text-white/70 hover:border-[#017158] hover:text-white"
+                            className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] text-foreground/80 hover:border-ring hover:text-foreground"
                             title="Consultar CPF na Receita Federal"
                           >
-                            <span className="material-icons text-sm">open_in_new</span>
+                            <ExternalLinkIcon aria-hidden className="size-4" />
                             Receita CPF
                           </a>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
                           <div className="md:col-span-4">
-                            <label className="text-white/70 text-sm font-['Nunito'] block mb-1">CPF</label>
+                            <label className="text-foreground/80 text-sm block mb-1">CPF</label>
                             <input
                               type="text"
                               inputMode="numeric"
@@ -1049,18 +1050,18 @@ export default function Familias() {
                               value={formatCPF(manMinisterForm.cpf)}
                               onChange={(event) => setManMinisterForm((prev) => ({ ...prev, cpf: normalizeCPF(event.target.value) }))}
                               disabled={!createManMember}
-                              className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+                              className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
                               placeholder="000.000.000-00"
                             />
                           </div>
                           <div className="md:col-span-8">
-                            <label className="text-white/70 text-sm font-['Nunito'] block mb-1">E-mail</label>
+                            <label className="text-foreground/80 text-sm block mb-1">E-mail</label>
                             <input
                               type="email"
                               value={manMinisterForm.email}
                               onChange={(event) => setManMinisterForm((prev) => ({ ...prev, email: event.target.value }))}
                               disabled={!createManMember}
-                              className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+                              className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
                               placeholder="email@exemplo.com"
                             />
                           </div>
@@ -1069,69 +1070,69 @@ export default function Familias() {
                         <div className="flex flex-col gap-1">
                           <div className="flex gap-3 items-start">
                             <div className="flex-1">
-                              <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Validade Carteira (caso pastor)</label>
+                              <label className="text-foreground/80 text-sm block mb-1">Validade Carteira (caso pastor)</label>
                               <div className="flex gap-2">
                                 <input
                                   type="date"
                                   value={manMinisterForm.cardValidity}
                                   onChange={(event) => setManMinisterForm((prev) => ({ ...prev, cardValidity: event.target.value }))}
                                   disabled={!createManMember}
-                                  className="flex-1 bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+                                  className="flex-1 bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
                                 />
                                 <button
                                    type="button"
                                    onClick={handleManMinisterCardValidityPaste}
                                    disabled={!createManMember}
-                                   className="px-3 py-2.5 bg-[#1c1c1c] border border-white/20 rounded-lg hover:border-[#017158] disabled:opacity-50 shrink-0"
+                                   className="px-3 py-2.5 bg-background border border-input rounded-lg hover:border-ring disabled:opacity-50 shrink-0"
                                    title="Colar data"
                                  >
-                                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <svg className="w-4 h-4 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m0 0V3a2 2 0 00-2-2h-2a2 2 0 00-2 2v2z" />
                                   </svg>
                                 </button>
                               </div>
                             </div>
                             <div className="flex-1">
-                              <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Ordenação Presbítero</label>
+                              <label className="text-foreground/80 text-sm block mb-1">Ordenação Presbítero</label>
                               <div className="flex gap-2">
                                 <input
                                   type="date"
                                   value={manMinisterForm.presbiterOrdinationDate}
                                   onChange={(event) => setManMinisterForm((prev) => ({ ...prev, presbiterOrdinationDate: event.target.value }))}
                                   disabled={!createManMember}
-                                  className="flex-1 bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+                                  className="flex-1 bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
                                 />
                                 <button
                                    type="button"
                                    onClick={handleManMinisterPresbiterPaste}
                                    disabled={!createManMember}
-                                   className="px-3 py-2.5 bg-[#1c1c1c] border border-white/20 rounded-lg hover:border-[#017158] disabled:opacity-50 shrink-0"
+                                   className="px-3 py-2.5 bg-background border border-input rounded-lg hover:border-ring disabled:opacity-50 shrink-0"
                                    title="Colar data"
                                  >
-                                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <svg className="w-4 h-4 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m0 0V3a2 2 0 00-2-2h-2a2 2 0 00-2 2v2z" />
                                   </svg>
                                 </button>
                               </div>
                             </div>
                             <div className="flex-1">
-                              <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Ordenação a Pastor</label>
+                              <label className="text-foreground/80 text-sm block mb-1">Ordenação a Pastor</label>
                               <div className="flex gap-2">
                                 <input
                                   type="date"
                                   value={manMinisterForm.ministerOrdinationDate}
                                   onChange={(event) => setManMinisterForm((prev) => ({ ...prev, ministerOrdinationDate: event.target.value }))}
                                   disabled={!createManMember || manDraft.role === PRESBITERO_ROLE}
-                                  className="flex-1 bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+                                  className="flex-1 bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
                                 />
                                 <button
                                    type="button"
                                    onClick={handleManMinisterPastorPaste}
                                    disabled={!createManMember || manDraft.role === PRESBITERO_ROLE}
-                                   className="px-3 py-2.5 bg-[#1c1c1c] border border-white/20 rounded-lg hover:border-[#017158] disabled:opacity-50 shrink-0"
+                                   className="px-3 py-2.5 bg-background border border-input rounded-lg hover:border-ring disabled:opacity-50 shrink-0"
                                    title="Colar data"
                                  >
-                                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <svg className="w-4 h-4 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m0 0V3a2 2 0 00-2-2h-2a2 2 0 00-2 2v2z" />
                                   </svg>
                                 </button>
@@ -1149,18 +1150,18 @@ export default function Familias() {
                     )}
                   </div>
 
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-4">
+                  <div className="rounded-xl border border-border bg-muted/50 p-4 space-y-4">
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <p className="text-white font-['Nunito'] font-semibold text-sm">Criar mulher</p>
-                        <p className="text-white/45 font-['Nunito'] text-xs mt-1">O membro será criado e marcado como mulher da família.</p>
+                        <p className="text-foreground font-semibold text-sm">Criar mulher</p>
+                        <p className="text-muted-foreground text-xs mt-1">O membro será criado e marcado como mulher da família.</p>
                       </div>
-                      <label className="inline-flex items-center gap-2 text-white/70 text-sm font-['Nunito'] cursor-pointer">
+                      <label className="inline-flex items-center gap-2 text-foreground/80 text-sm cursor-pointer">
                         <input
                           type="checkbox"
                           checked={createWomanMember}
                           onChange={(event) => setCreateWomanMember(event.target.checked)}
-                          className="h-4 w-4 rounded border-white/30 bg-[#1c1c1c] text-[#017158] focus:ring-[#017158]"
+                          className="h-4 w-4 rounded border-input bg-background text-brand focus-visible:ring-ring"
                         />
                         Ativar
                       </label>
@@ -1170,13 +1171,13 @@ export default function Familias() {
                       <div className="flex flex-col gap-1">
                         <div className="flex gap-3 items-start">
                           <div className="flex-1">
-                            <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Nome da mulher *</label>
+                            <label className="text-foreground/80 text-sm block mb-1">Nome da mulher *</label>
                             <input
                               type="text"
                               value={womanDraft.name}
                               onChange={(event) => setWomanDraft((prev) => ({ ...prev, name: event.target.value }))}
                               disabled={!createWomanMember}
-                              className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+                              className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
                               placeholder="Nome da mulher"
                             />
                           </div>
@@ -1199,7 +1200,7 @@ export default function Familias() {
                             />
                           </div>
                           <div className="flex-1">
-                            <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Telefone</label>
+                            <label className="text-foreground/80 text-sm block mb-1">Telefone</label>
                             <input
                               type="text"
                               value={formatPhoneNumber(womanDraft.phoneCountryCode, womanDraft.cellPhone)}
@@ -1209,10 +1210,10 @@ export default function Familias() {
                               }}
                               onBlur={() => setWomanPhoneError(validatePhoneNumber(womanDraft.phoneCountryCode, womanDraft.cellPhone))}
                               disabled={!createWomanMember}
-                              className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+                              className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
                               placeholder="Opcional"
                             />
-                            {womanPhoneError && <p className="mt-1 text-xs text-red-400 font-['Nunito']">{womanPhoneError}</p>}
+                            {womanPhoneError && <p className="mt-1 text-xs text-destructive">{womanPhoneError}</p>}
                           </div>
                         </div>
                       </div>
@@ -1221,23 +1222,23 @@ export default function Familias() {
                       <div className="flex flex-col gap-1">
                         <div className="flex gap-3 items-start">
                           <div className="flex-1">
-                            <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Nascimento</label>
+                            <label className="text-foreground/80 text-sm block mb-1">Nascimento</label>
                             <div className="flex gap-2">
                               <input
                                 type="date"
                                 value={womanDraft.birthDate}
                                 onChange={(event) => setWomanDraft((prev) => ({ ...prev, birthDate: event.target.value }))}
                                 disabled={!createWomanMember}
-                                className="flex-1 bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+                                className="flex-1 bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
                               />
                               <button
                                 type="button"
                                 onClick={handleWomanBirthDatePaste}
                                 disabled={!createWomanMember}
-                                className="px-3 py-2.5 bg-[#1c1c1c] border border-white/20 rounded-lg hover:border-[#017158] disabled:opacity-50 shrink-0"
+                                className="px-3 py-2.5 bg-background border border-input rounded-lg hover:border-ring disabled:opacity-50 shrink-0"
                                 title="Colar data"
                               >
-                                <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-4 h-4 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m0 0V3a2 2 0 00-2-2h-2a2 2 0 00-2 2v2z" />
                                 </svg>
                               </button>
@@ -1266,24 +1267,24 @@ export default function Familias() {
                     </div>
 
                     {isFederationScope && shouldAutoCreateMinister(womanDraft.role) && (
-                      <div className="border-t border-white/10 pt-4 space-y-4">
+                      <div className="border-t border-border pt-4 space-y-4">
                         <div className="flex items-center justify-between gap-3">
-                          <p className="text-white/50 text-xs font-['Nunito'] uppercase tracking-wider">Dados de Ministro da mulher</p>
+                          <p className="text-muted-foreground text-xs">Dados de Ministro da mulher</p>
                           <a
                             href={RECEITA_CPF_URL}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 rounded-md border border-white/15 px-2 py-1 text-[11px] font-['Nunito'] text-white/70 hover:border-[#017158] hover:text-white"
+                            className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] text-foreground/80 hover:border-ring hover:text-foreground"
                             title="Consultar CPF na Receita Federal"
                           >
-                            <span className="material-icons text-sm">open_in_new</span>
+                            <ExternalLinkIcon aria-hidden className="size-4" />
                             Receita CPF
                           </a>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
                           <div className="md:col-span-4">
-                            <label className="text-white/70 text-sm font-['Nunito'] block mb-1">CPF</label>
+                            <label className="text-foreground/80 text-sm block mb-1">CPF</label>
                             <input
                               type="text"
                               inputMode="numeric"
@@ -1292,18 +1293,18 @@ export default function Familias() {
                               value={formatCPF(womanMinisterForm.cpf)}
                               onChange={(event) => setWomanMinisterForm((prev) => ({ ...prev, cpf: normalizeCPF(event.target.value) }))}
                               disabled={!createWomanMember}
-                              className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+                              className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
                               placeholder="000.000.000-00"
                             />
                           </div>
                           <div className="md:col-span-8">
-                            <label className="text-white/70 text-sm font-['Nunito'] block mb-1">E-mail</label>
+                            <label className="text-foreground/80 text-sm block mb-1">E-mail</label>
                             <input
                               type="email"
                               value={womanMinisterForm.email}
                               onChange={(event) => setWomanMinisterForm((prev) => ({ ...prev, email: event.target.value }))}
                               disabled={!createWomanMember}
-                              className="w-full bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+                              className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
                               placeholder="email@example.com"
                             />
                           </div>
@@ -1312,69 +1313,69 @@ export default function Familias() {
                         <div className="flex flex-col gap-1">
                           <div className="flex gap-3 items-start">
                             <div className="flex-1">
-                              <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Validade Carteira (caso pastora)</label>
+                              <label className="text-foreground/80 text-sm block mb-1">Validade Carteira (caso pastora)</label>
                               <div className="flex gap-2">
                                 <input
                                   type="date"
                                   value={womanMinisterForm.cardValidity}
                                   onChange={(event) => setWomanMinisterForm((prev) => ({ ...prev, cardValidity: event.target.value }))}
                                   disabled={!createWomanMember}
-                                  className="flex-1 bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+                                  className="flex-1 bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
                                 />
                                 <button
                                    type="button"
                                    onClick={handleWomanMinisterCardValidityPaste}
                                    disabled={!createWomanMember}
-                                   className="px-3 py-2.5 bg-[#1c1c1c] border border-white/20 rounded-lg hover:border-[#017158] disabled:opacity-50 shrink-0"
+                                   className="px-3 py-2.5 bg-background border border-input rounded-lg hover:border-ring disabled:opacity-50 shrink-0"
                                    title="Colar data"
                                  >
-                                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <svg className="w-4 h-4 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m0 0V3a2 2 0 00-2-2h-2a2 2 0 00-2 2v2z" />
                                   </svg>
                                 </button>
                               </div>
                             </div>
                             <div className="flex-1">
-                              <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Ordenação Presbítero</label>
+                              <label className="text-foreground/80 text-sm block mb-1">Ordenação Presbítero</label>
                               <div className="flex gap-2">
                                 <input
                                   type="date"
                                   value={womanMinisterForm.presbiterOrdinationDate}
                                   onChange={(event) => setWomanMinisterForm((prev) => ({ ...prev, presbiterOrdinationDate: event.target.value }))}
                                   disabled={!createWomanMember}
-                                  className="flex-1 bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+                                  className="flex-1 bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
                                 />
                                 <button
                                    type="button"
                                    onClick={handleWomanMinisterPresbiterPaste}
                                    disabled={!createWomanMember}
-                                   className="px-3 py-2.5 bg-[#1c1c1c] border border-white/20 rounded-lg hover:border-[#017158] disabled:opacity-50 shrink-0"
+                                   className="px-3 py-2.5 bg-background border border-input rounded-lg hover:border-ring disabled:opacity-50 shrink-0"
                                    title="Colar data"
                                  >
-                                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <svg className="w-4 h-4 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m0 0V3a2 2 0 00-2-2h-2a2 2 0 00-2 2v2z" />
                                   </svg>
                                 </button>
                               </div>
                             </div>
                             <div className="flex-1">
-                              <label className="text-white/70 text-sm font-['Nunito'] block mb-1">Ordenação a Pastora</label>
+                              <label className="text-foreground/80 text-sm block mb-1">Ordenação a Pastora</label>
                               <div className="flex gap-2">
                                 <input
                                   type="date"
                                   value={womanMinisterForm.ministerOrdinationDate}
                                   onChange={(event) => setWomanMinisterForm((prev) => ({ ...prev, ministerOrdinationDate: event.target.value }))}
                                   disabled={!createWomanMember}
-                                  className="flex-1 bg-[#1c1c1c] border border-white/20 rounded-lg px-4 py-2.5 text-white font-['Nunito'] text-sm focus:outline-none focus:border-[#017158] disabled:opacity-50"
+                                  className="flex-1 bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50"
                                 />
                                 <button
                                    type="button"
                                    onClick={handleWomanMinisterPastorPaste}
                                    disabled={!createWomanMember}
-                                   className="px-3 py-2.5 bg-[#1c1c1c] border border-white/20 rounded-lg hover:border-[#017158] disabled:opacity-50 shrink-0"
+                                   className="px-3 py-2.5 bg-background border border-input rounded-lg hover:border-ring disabled:opacity-50 shrink-0"
                                    title="Colar data"
                                  >
-                                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <svg className="w-4 h-4 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m0 0V3a2 2 0 00-2-2h-2a2 2 0 00-2 2v2z" />
                                   </svg>
                                 </button>
@@ -1383,7 +1384,7 @@ export default function Familias() {
                           </div>
                         </div>
 
-                        <div className="border-t border-white/10 pt-4">
+                        <div className="border-t border-border pt-4">
                           <AddressFormFields
                             value={getMinisterAddressValue(womanMinisterForm)}
                             onChange={updateWomanMinisterAddress}
@@ -1446,11 +1447,11 @@ export default function Familias() {
 
             <div className="flex gap-3 justify-end mt-6">
               <button onClick={() => setShowModal(false)}
-                className="px-4 py-2 rounded-lg border border-white/20 text-white/60 hover:text-white hover:border-white/40 transition-colors font-['Nunito'] text-sm">
+                className="px-4 py-2 rounded-lg border border-input text-muted-foreground hover:text-foreground hover:border-ring transition-colors text-sm">
                 Cancelar
               </button>
               <button onClick={handleSave} disabled={saving}
-                className="px-4 py-2 rounded-lg bg-[#017158] hover:bg-[#01a07e] text-white transition-colors font-['Nunito'] text-sm font-medium disabled:opacity-50">
+                className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors text-sm font-medium disabled:opacity-50">
                 {saving ? 'Salvando...' : 'Salvar'}
               </button>
             </div>
@@ -1460,16 +1461,16 @@ export default function Familias() {
 
       {showMembersModal && selectedFamily && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#2b2b2b] rounded-xl max-w-4xl w-full shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
+          <div className="bg-card rounded-xl max-w-4xl w-full shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-border px-6 py-4">
               <div>
-                <h3 className="text-white font-['Nunito'] font-semibold text-lg">
+                <h3 className="text-foreground font-semibold text-lg">
                   Membros da família
                 </h3>
-                <p className="text-white/50 font-['Nunito'] text-sm mt-1">Dados da família e de seus membros associados</p>
+                <p className="text-muted-foreground text-sm mt-1">Dados da família e de seus membros associados</p>
               </div>
-              <button onClick={() => setShowMembersModal(false)} className="text-white/40 hover:text-white transition-colors">
-                <span className="material-icons">close</span>
+              <button onClick={() => setShowMembersModal(false)} className="text-muted-foreground hover:text-foreground transition-colors">
+                <XIcon aria-hidden className="size-5" />
               </button>
             </div>
 
@@ -1483,22 +1484,22 @@ export default function Familias() {
                   ['Mulher', selectedFamily.womanName || '-'],
                   ['Data do casamento', formatDateOnly(selectedFamily.weddingDate)],
                 ].map(([label, value]) => (
-                  <div key={label} className="rounded-xl border border-white/10 bg-black/10 p-3">
-                    <p className="text-white/45 text-[11px] uppercase tracking-[0.15em] font-['Nunito']">{label}</p>
-                    <p className="text-white text-sm font-['Nunito'] mt-1 break-words">{value}</p>
+                  <div key={label} className="rounded-xl border border-border bg-black/10 p-3">
+                    <p className="text-muted-foreground text-[11px] uppercase tracking-[0.15em]">{label}</p>
+                    <p className="text-foreground text-sm mt-1 break-words">{value}</p>
                   </div>
                 ))}
               </div>
               <div>
-                <h4 className="text-white font-['Nunito'] font-semibold">Membros associados</h4>
-                <p className="text-white/45 font-['Nunito'] text-xs mt-1">Dados completos dos membros vinculados a esta família.</p>
+                <h4 className="text-foreground font-semibold">Membros associados</h4>
+                <p className="text-muted-foreground text-xs mt-1">Dados completos dos membros vinculados a esta família.</p>
               </div>
             {membersLoading ? (
-              <div className="rounded-lg border border-white/10 bg-white/5 px-4 py-6 text-center text-white/50 font-['Nunito'] text-sm">
+              <div className="rounded-lg border border-border bg-muted/50 px-4 py-6 text-center text-muted-foreground text-sm">
                 Carregando membros...
               </div>
             ) : familyMembers.length === 0 ? (
-              <div className="rounded-lg border border-white/10 bg-white/5 px-4 py-6 text-center text-white/50 font-['Nunito'] text-sm">
+              <div className="rounded-lg border border-border bg-muted/50 px-4 py-6 text-center text-muted-foreground text-sm">
                 Nenhum membro vinculado a esta família.
               </div>
             ) : (
@@ -1508,29 +1509,29 @@ export default function Familias() {
                     key={member.id}
                     className={`rounded-xl p-4 border ${
                       member.id === selectedFamily.manId
-                        ? 'border-[#017158] bg-[#017158]/10'
+                        ? 'border-primary bg-accent'
                         : member.id === selectedFamily.womanId
                           ? 'border-[#8a5cff] bg-[#8a5cff]/10'
-                          : 'border-white/10 bg-white/5'
+                          : 'border-border bg-muted/50'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-white font-['Nunito'] text-sm font-medium">{member.name}</p>
-                        <p className="text-white/45 font-['Nunito'] text-xs mt-1">{member.roleName || member.className || 'Membro'}</p>
+                        <p className="text-foreground text-sm font-medium">{member.name}</p>
+                        <p className="text-muted-foreground text-xs mt-1">{member.roleName || member.className || 'Membro'}</p>
                       </div>
                       <div className="flex items-center gap-2 flex-wrap justify-end">
                       {member.id === selectedFamily.manId && (
-                        <span className="rounded-full border border-[#017158]/30 bg-[#017158]/10 px-3 py-1 text-xs text-[#8de2c7] font-['Nunito']">
+                        <span className="rounded-full border border-primary/30 bg-accent px-3 py-1 text-xs text-brand">
                           Marido
                         </span>
                       )}
                       {member.id === selectedFamily.womanId && (
-                        <span className="rounded-full border border-[#8a5cff]/30 bg-[#8a5cff]/10 px-3 py-1 text-xs text-[#d9caff] font-['Nunito']">
+                        <span className="rounded-full border border-[#8a5cff]/30 bg-[#8a5cff]/10 px-3 py-1 text-xs text-[#d9caff]">
                           Mulher
                         </span>
                       )}
-                      <span className="rounded-full border border-white/10 bg-black/10 px-3 py-1 text-xs text-white/60 font-['Nunito']">
+                      <span className="rounded-full border border-border bg-black/10 px-3 py-1 text-xs text-muted-foreground">
                         ID {member.id}
                       </span>
                       </div>
@@ -1546,9 +1547,9 @@ export default function Familias() {
                         ['Casamento', formatDateOnly(member.weddingDate)],
                         ['Classe', member.className || '-'],
                       ].map(([label, value]) => (
-                        <div key={label} className="rounded-lg border border-white/10 bg-black/10 px-3 py-2">
-                          <p className="text-white/45 text-[10px] uppercase tracking-[0.15em] font-['Nunito']">{label}</p>
-                          <p className="text-white text-sm font-['Nunito'] mt-1 break-words">{value}</p>
+                        <div key={label} className="rounded-lg border border-border bg-black/10 px-3 py-2">
+                          <p className="text-muted-foreground text-[10px] uppercase tracking-[0.15em]">{label}</p>
+                          <p className="text-foreground text-sm mt-1 break-words">{value}</p>
                         </div>
                       ))}
                     </div>
@@ -1558,10 +1559,10 @@ export default function Familias() {
             )}
 
             </div>
-            <div className="flex justify-end border-t border-white/10 px-6 py-4">
+            <div className="flex justify-end border-t border-border px-6 py-4">
               <button
                 onClick={() => setShowMembersModal(false)}
-                className="px-4 py-2 rounded-lg border border-white/20 text-white/60 hover:text-white hover:border-white/40 transition-colors font-['Nunito'] text-sm"
+                className="px-4 py-2 rounded-lg border border-input text-muted-foreground hover:text-foreground hover:border-ring transition-colors text-sm"
               >
                 Fechar
               </button>
