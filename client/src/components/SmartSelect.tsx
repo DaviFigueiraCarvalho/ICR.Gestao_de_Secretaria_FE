@@ -17,6 +17,7 @@ interface SmartSelectProps {
   required?: boolean;
   disabled?: boolean;
   searchable?: boolean;
+  clearable?: boolean;
   pageSize?: number;
   className?: string;
   fetchItems: (page: number, query: string) => Promise<SmartSelectOption[]>;
@@ -34,6 +35,7 @@ export default function SmartSelect({
   required = false,
   disabled = false,
   searchable = true,
+  clearable = false,
   pageSize = PAGE_SIZE,
   className = '',
   fetchItems,
@@ -204,6 +206,11 @@ export default function SmartSelect({
                 </div>
               ) : items.length > 0 ? (
                 <>
+                  {clearable && selectedId !== '' && (
+                    <CommandItem onSelect={() => handleSelect({ id: '', name: '' })}>
+                      <span className="text-muted-foreground">Limpar seleção</span>
+                    </CommandItem>
+                  )}
                   {items.map(option => (
                     <CommandItem
                       key={`${option.id}`}

@@ -378,8 +378,9 @@ const handleSave = async () => {
                 />
                 <SmartSelect
                   label="Ministro"
+                  clearable
                   selectedId={form.ministerId}
-                  selectedItem={ministers.find(m => m.id === form.ministerId) ? { id: ministers.find(m => m.id === form.ministerId)!.id, name: ministers.find(m => m.id === form.ministerId)!.memberName || ministers.find(m => m.id === form.ministerId)!.id.toString() } : null}
+                  selectedItem={form.ministerId ? { id: form.ministerId, name: ministers.find(m => m.id === form.ministerId)?.memberName || (editItem?.ministerId === form.ministerId ? editItem.ministerName : '') || String(form.ministerId) } : null}
                   onSelect={(id) => setF('ministerId', typeof id === 'number' ? id : '')}
                   fetchItems={async (page, query) => {
                     const params = new URLSearchParams();

@@ -166,6 +166,7 @@ export default function Federacoes() {
               </div>
                            <SmartSelect
                                label="Ministro"
+                               clearable
                                selectedId={form.ministerId}
                                selectedItem={(() => {
                                    const selectedMinister = ministers.find((minister) => minister.id === form.ministerId);

@@ -652,8 +652,11 @@ export default function Familias() {
         churchId: Number(form.churchId),
       };
       if (form.cellId) body.cellId = Number(form.cellId);
+      // Na edição, 0 limpa o vínculo (o membro não é excluído)
       if (form.manId) body.manId = Number(form.manId);
+      else if (editItem) body.manId = 0;
       if (form.womanId) body.womanId = Number(form.womanId);
+      else if (editItem) body.womanId = 0;
       if (form.weddingDate) body.weddingDate = form.weddingDate;
 
       if (editItem) {
@@ -1404,6 +1407,7 @@ export default function Familias() {
                 <div className="grid grid-cols-2 gap-3">
                   <SmartSelect
                     label="Marido"
+                    clearable
                     selectedId={form.manId}
                     selectedItem={members.find(m => m.id === form.manId) ? { id: members.find(m => m.id === form.manId)!.id, name: members.find(m => m.id === form.manId)!.name } : null}
                     onSelect={id => setF('manId', id)}
@@ -1425,6 +1429,7 @@ export default function Familias() {
                   />
                   <SmartSelect
                     label="Esposa"
+                    clearable
                     selectedId={form.womanId}
                     selectedItem={members.find(m => m.id === form.womanId) ? { id: members.find(m => m.id === form.womanId)!.id, name: members.find(m => m.id === form.womanId)!.name } : null}
                     onSelect={id => setF('womanId', id)}

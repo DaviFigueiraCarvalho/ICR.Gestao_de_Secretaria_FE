@@ -221,7 +221,7 @@ export default function Celulas() {
         name: trimmedName,
         type: form.type === '' ? undefined : form.type,
         churchId: Number(form.churchId),
-        responsibleId: form.responsibleId ? Number(form.responsibleId) : null,
+        responsibleId: form.responsibleId ? Number(form.responsibleId) : (editItem ? 0 : null), // 0 limpa o responsável
       };
       if (editItem) {
         await fetchApi(`/api/cells/${editItem.id}`, { method: 'PATCH', body: JSON.stringify(body) });
@@ -502,6 +502,7 @@ export default function Celulas() {
               </div>
               <SmartSelect
                 label="Responsável"
+                clearable
                 selectedId={form.responsibleId}
                 selectedItem={members.find(m => m.id === form.responsibleId) ? { id: members.find(m => m.id === form.responsibleId)!.id, name: members.find(m => m.id === form.responsibleId)!.name } : null}
                 onSelect={(id) => setForm((previousForm) => ({ ...previousForm, responsibleId: id === '' ? '' : Number(id) }))}

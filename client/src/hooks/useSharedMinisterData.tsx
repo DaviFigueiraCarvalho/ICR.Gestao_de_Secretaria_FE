@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 import { Minister, useICRApi } from './useICRApi';
+import { useICRAuth } from '../contexts/ICRAuthContext';
 import { useRealtimeRefresh } from '../contexts/RealtimeContext';
 
 import { fetchAllPages } from '../lib/fetch-all-pages';
@@ -15,6 +16,7 @@ const MinisterDataContext = createContext<MinisterDataContextType | null>(null);
 
 export function MinisterDataProvider({ children }: { children: ReactNode }) {
   const { fetchApi } = useICRApi();
+  const { token } = useICRAuth();
   const [data, setData] = useState<Minister[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,7 +27,7 @@ export function MinisterDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const reload = useCallback(async () => {
-    if (!shouldReload) return;
+    if (!shouldReload || !token) return; // sem login a API responde 401
 
     setIsLoading(true);
     setError(null);
@@ -45,7 +47,7 @@ export function MinisterDataProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoading(false);
     }
-  }, [fetchApi, shouldReload]);
+  }, [fetchApi, shouldReload, token]);
   useRealtimeRefresh(['ministers'], invalidate);
   React.useEffect(() => {
     if (shouldReload) {
