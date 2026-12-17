@@ -5,6 +5,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        VITE_PAY_URL: ${VITE_PAY_URL}
+        VITE_MP_PUBLIC_KEY: ${VITE_MP_PUBLIC_KEY}
     restart: unless-stopped
 
     expose:

@@ -16,6 +16,11 @@ RUN pnpm install --frozen-lockfile
 # copia código
 COPY . .
 
+# variáveis VITE_* são embutidas no bundle em tempo de build
+ARG VITE_PAY_URL
+ARG VITE_MP_PUBLIC_KEY
+ENV VITE_PAY_URL=$VITE_PAY_URL VITE_MP_PUBLIC_KEY=$VITE_MP_PUBLIC_KEY
+
 # build da aplicação
 RUN pnpm build
 
