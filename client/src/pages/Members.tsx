@@ -522,7 +522,7 @@ export default function Membros() {
 
   const selectedMemberCard = selectedMember ? (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="w-full max-w-2xl rounded-xl border border-border bg-muted shadow-2xl">
+      <div className="modal-panel w-full max-w-2xl rounded-xl border border-border bg-muted shadow-2xl">
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <div>
             <p className="text-muted-foreground text-xs uppercase tracking-[0.2em]">Panorama geral do membro</p>
@@ -771,7 +771,7 @@ export default function Membros() {
 
       {showModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-card rounded-xl p-6 max-w-md w-full shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="modal-panel bg-card rounded-xl p-6 max-w-md w-full shadow-2xl">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-foreground font-semibold text-lg">
                 {editItem ? 'Editar Membro' : 'Novo Membro'}
@@ -870,7 +870,7 @@ export default function Membros() {
                     </a>
                   )}
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="text-foreground/80 text-sm block mb-1">CPF</label>
                       <input

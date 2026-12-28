@@ -11,7 +11,7 @@ interface Props {
 export default function PhoneErrorModal({ subject = '', message, onClose }: Props) {
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[70] p-4" role="alertdialog" aria-modal="true">
-      <div className="bg-card rounded-xl p-6 max-w-md w-full shadow-2xl">
+      <div className="modal-panel bg-card rounded-xl p-6 max-w-md w-full shadow-2xl">
         <div className="flex items-center gap-3 mb-3">
           <CircleAlertIcon aria-hidden className="size-5 text-destructive" />
           <h3 className="text-foreground font-semibold text-lg">

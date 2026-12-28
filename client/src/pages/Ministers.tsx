@@ -379,7 +379,7 @@ export default function Ministros() {
   const ministerCard = selectedMinister ? (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="min-h-full flex items-start justify-center p-4">
-        <div className="w-full max-w-2xl rounded-xl border border-border bg-muted shadow-2xl my-4 max-h-[calc(100vh-2rem)] overflow-y-auto">
+        <div className="modal-panel w-full max-w-2xl rounded-xl border border-border bg-muted shadow-2xl">
           <div className="flex items-center justify-between border-b border-border px-6 py-4 sticky top-0 bg-muted rounded-t-3xl z-10">
             <div>
               <p className="text-muted-foreground text-xs uppercase tracking-[0.2em]">Card do ministro</p>
@@ -470,7 +470,7 @@ export default function Ministros() {
 
       {showModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-card rounded-xl p-6 max-w-lg w-full shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="modal-panel bg-card rounded-xl p-6 max-w-lg w-full shadow-2xl">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-foreground font-semibold text-lg">
                 {editItem ? 'Editar Ministro' : 'Novo Ministro'}
@@ -481,7 +481,7 @@ export default function Ministros() {
             </div>
 
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <SmartSelect
                   label="Membro *"
                   selectedId={form.memberId}
@@ -510,7 +510,7 @@ export default function Ministros() {
                     <ExternalLinkIcon aria-hidden className="size-4" /> Consultar CPF na Receita Federal
                   </a>
                 </div>
-                <div className="col-span-2">
+                <div className="sm:col-span-2">
                   <label className="text-foreground/80 text-sm block mb-1">E-mail</label>
                   <input type="email" value={form.email} onChange={e => setF('email', e.target.value)}
                     className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
@@ -584,7 +584,7 @@ export default function Ministros() {
                   </div>
 
                 )}
-  <div className="col-span-2">
+  <div className="sm:col-span-2">
     <label className="flex items-center gap-3 rounded-lg border border-border p-3 cursor-pointer">
       <input
         type="checkbox"

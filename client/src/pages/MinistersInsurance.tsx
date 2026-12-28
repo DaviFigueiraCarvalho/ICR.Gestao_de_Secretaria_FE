@@ -472,7 +472,7 @@ const getPhoneDisplay = (
 
       {generatedPdfUrl && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-md rounded-xl border border-border bg-muted p-6 shadow-2xl">
+          <div className="modal-panel w-full max-w-md rounded-xl border border-border bg-muted p-6 shadow-2xl">
             <p className="text-muted-foreground text-xs uppercase tracking-[0.2em] mb-2">Relatório gerado</p>
             <h3 className="text-foreground text-2xl font-semibold mb-3">Escolha uma ação</h3>
             <p className="text-muted-foreground mb-5">

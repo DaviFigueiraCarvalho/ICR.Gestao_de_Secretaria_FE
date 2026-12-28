@@ -566,7 +566,7 @@ acesse em: https://app.icravivalista.com.br/login`;
 
       {showModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-card rounded-xl p-6 max-w-md w-full shadow-2xl">
+          <div className="modal-panel bg-card rounded-xl p-6 max-w-md w-full shadow-2xl">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-foreground font-semibold text-lg">
                 {editItem ? 'Editar Usuário' : 'Novo Usuário'}
@@ -652,7 +652,7 @@ acesse em: https://app.icravivalista.com.br/login`;
 
       {showRolesModal && rolesUser && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-card rounded-xl p-6 max-w-xl w-full shadow-2xl">
+          <div className="modal-panel bg-card rounded-xl p-6 max-w-xl w-full shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-foreground font-semibold text-lg">
                 Cargos de {rolesUser.username}
@@ -714,7 +714,7 @@ acesse em: https://app.icravivalista.com.br/login`;
 
       {showRolesManagerModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-card rounded-xl p-6 max-w-2xl w-full shadow-2xl">
+          <div className="modal-panel bg-card rounded-xl p-6 max-w-2xl w-full shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-foreground font-semibold text-lg">Gestão de Cargos</h3>
               <button
@@ -787,7 +787,7 @@ acesse em: https://app.icravivalista.com.br/login`;
 
       {showRoleFormModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[60] p-4">
-          <div className="bg-card rounded-xl p-6 max-w-md w-full shadow-2xl">
+          <div className="modal-panel bg-card rounded-xl p-6 max-w-md w-full shadow-2xl">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-foreground font-semibold text-lg">
                 {editRoleItem ? 'Editar Cargo' : 'Novo Cargo'}

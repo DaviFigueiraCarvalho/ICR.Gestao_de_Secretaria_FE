@@ -828,7 +828,7 @@ export default function Repasses() {
       {/* Modal */}
       {showModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-card rounded-xl p-6 max-w-md w-full shadow-2xl">
+          <div className="modal-panel bg-card rounded-xl p-6 max-w-md w-full shadow-2xl">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-foreground font-semibold text-lg">
                 {editItem ? 'Editar Repasse' : 'Registrar Repasse'}

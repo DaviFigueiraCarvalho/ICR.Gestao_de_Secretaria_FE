@@ -897,7 +897,7 @@ export default function Familias() {
 
       {showModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-card rounded-xl p-6 max-w-4xl w-full shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="modal-panel bg-card rounded-xl p-6 max-w-4xl w-full shadow-2xl">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-foreground font-semibold text-lg">
                 {editItem ? 'Editar Família' : 'Nova Família'}
@@ -914,7 +914,7 @@ export default function Familias() {
                   className="w-full bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
                   placeholder="Nome da família" />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <SmartSelect
                   label="Igreja"
                   selectedId={form.churchId}
@@ -978,7 +978,7 @@ export default function Familias() {
                     <div className="space-y-3">
                       {/* Primeira linha: Nome, País e Telefone */}
                       <div className="flex flex-col gap-1">
-                        <div className="flex gap-3 items-start">
+                        <div className="flex flex-col sm:flex-row gap-3 sm:items-start">
                           <div className="flex-1">
                             <label className="text-foreground/80 text-sm block mb-1">Nome do marido *</label>
                             <input
@@ -990,7 +990,7 @@ export default function Familias() {
                               placeholder="Nome do marido"
                             />
                           </div>
-                          <div className="w-40">
+                          <div className="sm:w-40">
                             <SmartSelect
                               label="País do telefone"
                               selectedId={manDraft.phoneCountryCode}
@@ -1022,7 +1022,7 @@ export default function Familias() {
 
                       {/* Terceira linha: Nascimento, Função/Cargo e espaço */}
                       <div className="flex flex-col gap-1">
-                        <div className="flex gap-3 items-start">
+                        <div className="flex flex-col sm:flex-row gap-3 sm:items-start">
                           <div className="flex-1">
                             <label className="text-foreground/80 text-sm block mb-1">Nascimento</label>
                             <div className="flex gap-2">
@@ -1113,7 +1113,7 @@ export default function Familias() {
                         </div>
 
                         <div className="flex flex-col gap-1">
-                          <div className="flex gap-3 items-start">
+                          <div className="flex flex-col sm:flex-row gap-3 sm:items-start">
                             <div className="flex-1">
                               <label className="text-foreground/80 text-sm block mb-1">Validade Carteira (caso pastor)</label>
                               <div className="flex gap-2">
@@ -1214,7 +1214,7 @@ export default function Familias() {
                     <div className="space-y-3">
                       {/* Primeira linha: Nome, País e Telefone */}
                       <div className="flex flex-col gap-1">
-                        <div className="flex gap-3 items-start">
+                        <div className="flex flex-col sm:flex-row gap-3 sm:items-start">
                           <div className="flex-1">
                             <label className="text-foreground/80 text-sm block mb-1">Nome da mulher *</label>
                             <input
@@ -1226,7 +1226,7 @@ export default function Familias() {
                               placeholder="Nome da mulher"
                             />
                           </div>
-                          <div className="w-40">
+                          <div className="sm:w-40">
                             <SmartSelect
                               label="País do telefone"
                               selectedId={womanDraft.phoneCountryCode}
@@ -1258,7 +1258,7 @@ export default function Familias() {
 
                       {/* Segunda linha: Nascimento e Função/Cargo */}
                       <div className="flex flex-col gap-1">
-                        <div className="flex gap-3 items-start">
+                        <div className="flex flex-col sm:flex-row gap-3 sm:items-start">
                           <div className="flex-1">
                             <label className="text-foreground/80 text-sm block mb-1">Nascimento</label>
                             <div className="flex gap-2">
@@ -1349,7 +1349,7 @@ export default function Familias() {
                         </div>
 
                         <div className="flex flex-col gap-1">
-                          <div className="flex gap-3 items-start">
+                          <div className="flex flex-col sm:flex-row gap-3 sm:items-start">
                             <div className="flex-1">
                               <label className="text-foreground/80 text-sm block mb-1">Validade Carteira (caso pastora)</label>
                               <div className="flex gap-2">
@@ -1436,7 +1436,7 @@ export default function Familias() {
               )}
 
               {editItem && (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <SmartSelect
                     label="Marido"
                     clearable
@@ -1485,7 +1485,7 @@ export default function Familias() {
 
       {showMembersModal && selectedFamily && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-card rounded-xl max-w-4xl w-full shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="modal-panel bg-card rounded-xl max-w-4xl w-full shadow-2xl">
             <div className="flex items-center justify-between border-b border-border px-6 py-4">
               <div>
                 <h3 className="text-foreground font-semibold text-lg">

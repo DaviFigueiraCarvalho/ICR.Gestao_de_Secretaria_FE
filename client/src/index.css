@@ -323,3 +323,12 @@
     }
   }
 }
+
+/* Painel de modal: nunca passa da tela e rola por dentro. dvh acompanha a barra do navegador no celular. */
+@layer components {
+  .modal-panel {
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}

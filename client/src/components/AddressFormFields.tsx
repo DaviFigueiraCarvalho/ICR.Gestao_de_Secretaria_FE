@@ -88,9 +88,9 @@ export default function AddressFormFields({ value, onChange, disabled = false, r
   );
 
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <SmartSelect
-        className="col-span-2"
+        className="sm:col-span-2"
         label="País"
         selectedId={countryCode}
         selectedItem={countrySelectItems.find((country) => country.id === countryCode) || null}
@@ -114,8 +114,8 @@ export default function AddressFormFields({ value, onChange, disabled = false, r
         {countryCode === 'BR' && cepError && <p className="mt-1 text-xs text-destructive">{cepError}</p>}
       </label>
       {input('Número', 'number', '', { placeholder: 'Nº' })}
-      {input('Rua', 'street', 'col-span-2', { placeholder: 'Nome da rua' })}
-      {input('Complemento', 'complement', 'col-span-2', { placeholder: 'Apto., bloco, referência' })}
+      {input('Rua', 'street', 'sm:col-span-2', { placeholder: 'Nome da rua' })}
+      {input('Complemento', 'complement', 'sm:col-span-2', { placeholder: 'Apto., bloco, referência' })}
       {countryCode === 'BR' ? <>
         <SmartSelect label="Estado" selectedId={value.state || ''} selectedItem={value.state ? { id: value.state, name: value.state } : null} onSelect={(id) => onChange({ ...value, state: String(id), city: '' })} fetchItems={fetchStates} placeholder="Selecione o estado" disabled={disabled} required={required} />
         <SmartSelect label="Município" selectedId={value.city || ''} selectedItem={value.city ? { id: value.city, name: value.city } : null} onSelect={(id) => setField('city', String(id))} fetchItems={fetchCities} placeholder="Selecione o município" disabled={disabled || !value.state} required={required} />

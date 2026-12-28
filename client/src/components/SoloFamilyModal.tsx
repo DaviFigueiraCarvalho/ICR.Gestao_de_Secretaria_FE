@@ -59,7 +59,7 @@ export default function SoloFamilyModal({ initialName, initialChurch = null, loc
   if (step === 'confirm') {
     return (
       <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[60] p-4">
-        <div className="bg-card rounded-xl p-6 max-w-md w-full shadow-2xl">
+        <div className="modal-panel bg-card rounded-xl p-6 max-w-md w-full shadow-2xl">
           <h3 className="text-foreground font-semibold text-lg mb-3">Membro sem família</h3>
           <p className="text-foreground/80 text-sm">
             Ops, você não selecionou uma família para esse membro. Deseja criar uma só com ele?
@@ -88,7 +88,7 @@ export default function SoloFamilyModal({ initialName, initialChurch = null, loc
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[60] p-4">
-      <div className="bg-card rounded-xl p-6 max-w-md w-full shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div className="modal-panel bg-card rounded-xl p-6 max-w-md w-full shadow-2xl">
         <div className="flex items-center justify-between mb-5">
           <h3 className="text-foreground font-semibold text-lg">Nova Família</h3>
           <button onClick={onCancel} className="text-muted-foreground hover:text-foreground transition-colors">
@@ -107,7 +107,7 @@ export default function SoloFamilyModal({ initialName, initialChurch = null, loc
               placeholder="Nome da família"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <SmartSelect
               label="Igreja"
               selectedId={church?.id ?? ''}
