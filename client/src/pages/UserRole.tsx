@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 
 import { fetchAllPages } from '../lib/fetch-all-pages';
 import { searchPage, mergeById } from '../lib/search';
+import AccessRequestsPanel from '../components/AccessRequestsPanel';
 interface Usuario {
   id: number;
   username: string;
@@ -526,7 +527,8 @@ acesse em: https://app.icravivalista.com.br/login`;
   );
 
   return (
-    <ICRLayout title="Usuários">
+    <ICRLayout title="Usuários">
+      <AccessRequestsPanel onApproved={() => void loadUsers()} />
       <CRUDTable
         title="Usuários"
         topContent={topFilters}

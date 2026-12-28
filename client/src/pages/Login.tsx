@@ -3,6 +3,7 @@ import { RefreshCw as RefreshCwIcon } from 'lucide-react';
 import { useICRAuth } from '../contexts/ICRAuthContext';
 import { useLocation } from 'wouter';
 import { toast } from 'sonner';
+import RequestAccessForm from '../components/RequestAccessForm';
 import icrLogo from '../assets/icr-logo.svg';
 
 const ICR_LOGO = icrLogo;
@@ -12,7 +13,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [forgot, setForgot] = useState(false);
+  const [mode, setMode] = useState<'login' | 'forgot' | 'request'>('login');
   const { login, isAuthenticated, isLoading: authLoading } = useICRAuth();
   const [, navigate] = useLocation();
 
@@ -68,7 +69,9 @@ export default function Login() {
             Sistema de Gestão de Secretaria
           </h2>
 
-          {forgot ? (
+          {mode === 'request' ? (
+            <RequestAccessForm onBack={() => setMode('login')} />
+          ) : mode === 'forgot' ? (
             <form onSubmit={handleForgot} className="space-y-4">
               <p className="text-muted-foreground text-sm text-center">
                 Informe seu usuário e envie a mensagem pelo WhatsApp para redefinir a senha.
@@ -95,7 +98,7 @@ export default function Login() {
               </button>
               <button
                 type="button"
-                onClick={() => setForgot(false)}
+                onClick={() => setMode('login')}
                 className="block mx-auto text-sm text-muted-foreground hover:text-foreground hover:underline"
               >
                 Voltar ao login
@@ -158,11 +161,19 @@ export default function Login() {
             </button>
             <button
               type="button"
-              onClick={() => setForgot(true)}
+              onClick={() => setMode('forgot')}
               disabled={isLoading}
               className="block mx-auto text-sm text-muted-foreground hover:text-foreground hover:underline"
             >
               Esqueci minha senha
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('request')}
+              disabled={isLoading}
+              className="block mx-auto text-sm text-muted-foreground hover:text-foreground hover:underline"
+            >
+              Requisitar cadastro
             </button>
           </form>
           )}

@@ -27,6 +27,8 @@ import { toast } from 'sonner';
 
 import { fetchAllPages } from '../lib/fetch-all-pages';
 import { searchPage, mergeById } from '../lib/search';
+import CredentialsNotice, { type Credentials } from '../components/CredentialsNotice';
+import type { NewFamilyRequest, NewPerson } from '../lib/access-request';
 import { searchLocalPage } from '../lib/search';
 interface FamiliaForm {
   name: string;
@@ -118,6 +120,9 @@ export default function Familias() {
   const [selectedFamily, setSelectedFamily] = useState<Family | null>(null);
   const [familyMembers, setFamilyMembers] = useState<Member[]>([]);
   const [membersLoading, setMembersLoading] = useState(false);
+  // pedido de cadastro (tela de login) sendo revisado neste modal
+  const [review, setReview] = useState<{ id: number; newFamily: NewFamilyRequest } | null>(null);
+  const [approved, setApproved] = useState<Credentials | null>(null);
   const [phoneAlert, setPhoneAlert] = useState<{ subject: string; message: string } | null>(null);
   const [form, setForm] = useState<FamiliaForm>({ name: '', churchId: '', cellId: '', manId: '', womanId: '', weddingDate: '' });
   const [createManMember, setCreateManMember] = useState(true);
@@ -423,6 +428,7 @@ export default function Familias() {
   }, [searchTerm]);
 
   const openAdd = () => {
+    setReview(null);
     const initialChurchId = isLocalScope ? restrictions.lockedChurchId || '' : '';
     setEditItem(null);
     setForm({
@@ -515,6 +521,7 @@ export default function Familias() {
   }, [form.cellId, form.churchId, scopedCells]);
 
   const openEdit = (item: Family) => {
+    setReview(null);
     setEditItem(item);
     setForm({
       name: item.name,
@@ -547,7 +554,7 @@ export default function Familias() {
         name: draft.name,
         familyId,
         gender,
-        hasBeenMarried: true,
+        hasBeenMarried: !review || !!review.newFamily.spouse,
         birthDate: draft.birthDate || undefined,
         cellPhone: normalizedPhone
           ? {
@@ -591,6 +598,48 @@ export default function Familias() {
       setMembersLoading(false);
     }
   };
+
+  // Abre o modal de nova família já preenchido com o que a pessoa enviou, para conferir e corrigir
+  useEffect(() => {
+    const requestId = Number(new URLSearchParams(window.location.search).get('accessRequest'));
+    if (!requestId) return;
+
+    void (async () => {
+      try {
+        const pending = await fetchApi<Array<{ id: number; newFamily?: NewFamilyRequest }>>('/api/v1/access-requests');
+        const newFamily = pending.find((item) => item.id === requestId)?.newFamily;
+        if (!newFamily) return;
+        window.history.replaceState({}, '', window.location.pathname);
+
+        const { gender, requester, spouse } = newFamily;
+        const man = gender === 1 ? requester : spouse;
+        const woman = gender === 2 ? requester : spouse;
+        const draft = (person?: NewPerson | null): FamilyMemberDraft => ({
+          ...createEmptyFamilyMemberDraft(!!person),
+          name: person?.name ?? '',
+          birthDate: person?.birthDate ?? '',
+          cellPhone: person?.phone ?? '',
+        });
+
+        openAdd();
+        setReview({ id: requestId, newFamily });
+        setForm({
+          name: `Família ${(man ?? requester).name.trim().split(/\s+/).pop()}`,
+          churchId: newFamily.churchId,
+          cellId: newFamily.cellId ?? '',
+          manId: '',
+          womanId: '',
+          weddingDate: newFamily.weddingDate ?? '',
+        });
+        setCreateManMember(!!man);
+        setCreateWomanMember(!!woman);
+        setManDraft(draft(man));
+        setWomanDraft(draft(woman));
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Erro ao abrir o pedido de cadastro');
+      }
+    })();
+  }, [fetchApi]);
 
   const handleSave = async () => {
     if (!form.name.trim()) { toast.error('Nome é obrigatório'); return; }
@@ -645,6 +694,11 @@ export default function Familias() {
         toast.error('A esposa não pode receber cargo exclusivo de homem');
         return;
       }
+    }
+
+    if (review && !(review.newFamily.gender === 1 ? createManMember : createWomanMember)) {
+      toast.error('Mantenha marcado o membro de quem pediu o cadastro');
+      return;
     }
 
     setSaving(true);
@@ -718,6 +772,19 @@ export default function Familias() {
         }
 
         toast.success('Família e membros criados com sucesso');
+
+        if (review) {
+          const memberId = review.newFamily.gender === 1 ? createdManId : createdWomanId;
+          try {
+            setApproved(await fetchApi<Credentials>(`/api/v1/access-requests/${review.id}/approve`, {
+              method: 'POST',
+              body: JSON.stringify({ memberId }),
+            }));
+            setReview(null);
+          } catch (err) {
+            toast.error(`Família criada, mas o usuário não: ${err instanceof Error ? err.message : 'erro'}. Crie em Usuários e recuse o pedido.`);
+          }
+        }
       }
       setShowModal(false);
       void loadFamilies();
@@ -799,6 +866,7 @@ export default function Familias() {
   return (
     <ICRLayout title="Famílias">
       {phoneAlert && <PhoneErrorModal subject={phoneAlert.subject} message={phoneAlert.message} onClose={() => setPhoneAlert(null)} />}
+      {approved && <div className="mb-4"><CredentialsNotice credentials={approved} onClose={() => setApproved(null)} /></div>}
       <CRUDTable
         title="Famílias"
         topContent={topFilters}
