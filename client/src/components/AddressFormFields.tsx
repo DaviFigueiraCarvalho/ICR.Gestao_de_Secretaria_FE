@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, type InputHTMLAttributes } from 'react'
 import SmartSelect from './SmartSelect';
 import { useViaCEP } from '../hooks/useViaCEP';
 import { countrySelectItems, DEFAULT_COUNTRY_CODE, formatPostalCode, normalizePostalCode } from '../lib/country';
+import { searchLocalPage } from '../lib/search';
 
 export type AddressFormValue = {
   countryCode?: string;
@@ -24,6 +25,7 @@ interface AddressFormFieldsProps {
 export default function AddressFormFields({ value, onChange, disabled = false, required = false }: AddressFormFieldsProps) {
   const { fetchCEP, loading: cepLoading, error: cepError } = useViaCEP();
   const statesRef = useRef<Array<{ id: string; name: string }>>([]);
+  const citiesRef = useRef(new Map<string, Array<{ id: string; name: string }>>());
   const latestValueRef = useRef(value);
   const countryCode = value.countryCode || DEFAULT_COUNTRY_CODE;
 
@@ -43,22 +45,20 @@ export default function AddressFormFields({ value, onChange, disabled = false, r
       statesRef.current = data.map((state) => ({ id: state.sigla, name: `${state.nome} (${state.sigla})` }));
     }
 
-    const normalizedQuery = query.trim().toLowerCase();
-    return statesRef.current
-      .filter((state) => !normalizedQuery || state.name.toLowerCase().includes(normalizedQuery))
-      .slice((page - 1) * 10, page * 10);
+    return searchLocalPage(statesRef.current, page, query);
   }, []);
 
   const fetchCities = useCallback(async (page: number, query: string) => {
     if (!value.state) return [];
-    const response = await fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${value.state}/municipios`);
-    if (!response.ok) throw new Error('Não foi possível carregar os municípios.');
-    const data = await response.json() as Array<{ nome: string }>;
-    const normalizedQuery = query.trim().toLowerCase();
-    return data
-      .filter((city) => !normalizedQuery || city.nome.toLowerCase().includes(normalizedQuery))
-      .slice((page - 1) * 10, page * 10)
-      .map((city) => ({ id: city.nome, name: city.nome }));
+    let cities = citiesRef.current.get(value.state);
+    if (!cities) {
+      const response = await fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${value.state}/municipios`);
+      if (!response.ok) throw new Error('Não foi possível carregar os municípios.');
+      const data = await response.json() as Array<{ nome: string }>;
+      cities = data.map((city) => ({ id: city.nome, name: city.nome }));
+      citiesRef.current.set(value.state, cities);
+    }
+    return searchLocalPage(cities, page, query);
   }, [value.state]);
 
   const handlePostalCodeChange = async (rawValue: string) => {
@@ -95,7 +95,7 @@ export default function AddressFormFields({ value, onChange, disabled = false, r
         selectedId={countryCode}
         selectedItem={countrySelectItems.find((country) => country.id === countryCode) || null}
         onSelect={(id) => onChange({ ...value, countryCode: String(id), postalCode: '', state: '', city: '' })}
-        fetchItems={async (page, query) => countrySelectItems.filter((country) => country.name.toLowerCase().includes(query.toLowerCase())).slice((page - 1) * 10, page * 10)}
+        fetchItems={async (page, query) => searchLocalPage(countrySelectItems, page, query)}
         placeholder="Selecione um país"
         disabled={disabled}
         required={required}

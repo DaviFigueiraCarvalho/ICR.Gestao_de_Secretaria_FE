@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { useTheme } from '../contexts/ThemeContext';
 import { isPermissionError } from '@/lib/utils';
 import { useDashboardScope } from '../hooks/useDashboardScope';
+import { searchLocalPage } from '../lib/search';
 
 interface DashboardSection {
   title: string;
@@ -236,12 +237,7 @@ export default function Home() {
     query: string,
     searchable: boolean,
   ) => {
-    const normalizedQuery = searchable ? query.trim().toLocaleLowerCase('pt-BR') : '';
-    const filteredOptions = normalizedQuery
-      ? options.filter((option) => option.name.toLocaleLowerCase('pt-BR').includes(normalizedQuery))
-      : options;
-    const pageSize = 10;
-    return Promise.resolve(filteredOptions.slice((page - 1) * pageSize, page * pageSize));
+    return Promise.resolve(searchLocalPage(options, page, searchable ? query : ''));
   };
 
   return (

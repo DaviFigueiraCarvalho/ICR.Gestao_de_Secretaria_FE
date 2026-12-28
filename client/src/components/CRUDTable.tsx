@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { isPermissionError } from '@/lib/utils';
 import PermissionDeniedError from './PermissionDeniedError';
+import { matchesSearch } from '../lib/search';
 
 export interface Column<T> {
   key: keyof T | string;
@@ -97,11 +98,7 @@ export default function CRUDTable<T extends { id: number }>({
 
   // When onSearch callback exists, don't filter locally - search is done server-side
   const filteredData = !onSearch && searchable && search
-    ? data.filter((item) =>
-        Object.values(item as Record<string, unknown>).some((val) =>
-          String(val).toLowerCase().includes(search.toLowerCase())
-        )
-      )
+    ? data.filter((item) => matchesSearch(search, ...Object.values(item as Record<string, unknown>)))
     : data;
 
   const totalPages = useMemo(() => {

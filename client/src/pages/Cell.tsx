@@ -13,6 +13,7 @@ import { buildPaginatedListEndpoint } from '../lib/paginated-list-query';
 import { toast } from 'sonner';
 
 import { fetchAllPages } from '../lib/fetch-all-pages';
+import { searchPage, mergeById } from '../lib/search';
 interface CelulaForm {
   name: string;
   type: number | '';
@@ -115,7 +116,7 @@ export default function Celulas() {
       const result = await fetchApi<Cell[]>(cellsEndpoint);
       if (requestId !== latestCellsRequestRef.current) return;
 
-      const cellsData = Array.isArray(result) ? result : [];
+      const cellsData = result;
       if (page > 1 && cellsData.length === 0) {
         setPage((currentPage) => Math.max(1, currentPage - 1));
         return;
@@ -336,7 +337,7 @@ export default function Celulas() {
       querySearch: query,
     });
     const result = await fetchApi<Church[]>(endpoint);
-    return Array.isArray(result) ? result.map(c => ({ id: c.id, name: `${c.id} - ${c.name}` })) : [];
+    return result.map(c => ({ id: c.id, name: `${c.id} - ${c.name}` }));
   };
 
   const fetchChurchItems = async (selectPage: number, query: string) => {
@@ -349,13 +350,9 @@ export default function Celulas() {
       querySearch: query,
     });
     const result = await fetchApi<Church[]>(endpoint);
-    const churchResults = Array.isArray(result) ? result : [];
+    const churchResults = result;
 
-    setChurches((previousChurches) => {
-      const churchesById = new Map(previousChurches.map((church) => [church.id, church]));
-      churchResults.forEach((church) => churchesById.set(church.id, church));
-      return Array.from(churchesById.values());
-    });
+    setChurches((previousChurches) => mergeById(previousChurches, churchResults));
 
     const allowedChurchIds = new Set(scopedChurches.map((church) => church.id));
     const visibleChurches = scopeLevel === 'federation'
@@ -368,19 +365,9 @@ export default function Celulas() {
   const fetchResponsibleItems = async (selectPage: number, query: string) => {
     if (!form.churchId) return [];
 
-    const params = new URLSearchParams();
-    params.append('pageNumber', String(selectPage));
-    params.append('pageQuantity', '10');
-    params.append('churchId', String(form.churchId));
-    if (query.trim()) params.append('querySearch', query.trim());
-
-    const result = await fetchApi<Member[]>(`/api/members/filter?${params.toString()}`);
-    const memberResults = Array.isArray(result) ? result : [];
-    setMembers((previousMembers) => {
-      const membersById = new Map(previousMembers.map((member) => [member.id, member]));
-      memberResults.forEach((member) => membersById.set(member.id, member));
-      return Array.from(membersById.values());
-    });
+    const result = await searchPage<Member>(fetchApi, '/api/members/filter', selectPage, query, { churchId: form.churchId || undefined });
+    const memberResults = result;
+    setMembers((previousMembers) => mergeById(previousMembers, memberResults));
 
     return memberResults.map((member) => ({ id: member.id, name: member.name }));
   };
@@ -396,8 +383,8 @@ export default function Celulas() {
             maxSelections={1}
             placeholder="Todas as áreas"
             fetchItems={async (page, query) => {
-              const result = await fetchApi<Federation[]>(`/api/federations?pageNumber=${page}&pageQuantity=10&search=${encodeURIComponent(query.trim())}`);
-              return Array.isArray(result) ? result.map(f => ({ id: f.id, name: `${f.id} - ${f.name}` })) : [];
+              const result = await searchPage<Federation>(fetchApi, '/api/federations', page, query);
+              return result.map(f => ({ id: f.id, name: `${f.id} - ${f.name}` }));
             }}
           />
           <MultiSelect
@@ -517,7 +504,7 @@ export default function Celulas() {
                 className="px-4 py-2 rounded-lg border border-input text-muted-foreground hover:text-foreground hover:border-ring transition-colors text-sm">
                 Cancelar
               </button>
-              <button onClick={handleSave} disabled={saving}
+              <button data-enter-submit onClick={handleSave} disabled={saving}
                 className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors text-sm font-medium disabled:opacity-50">
                 {saving ? 'Salvando...' : 'Salvar'}
               </button>

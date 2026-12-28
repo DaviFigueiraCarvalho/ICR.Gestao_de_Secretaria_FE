@@ -4,6 +4,7 @@ import SmartSelect from './SmartSelect';
 import { DateInputWithPaste } from './ui/DateInputWithPaste';
 import { useICRApi, Church, Cell } from '../hooks/useICRApi';
 import { toast } from 'sonner';
+import { searchPage } from '../lib/search';
 
 export interface SoloFamilyData {
   name: string;
@@ -40,7 +41,7 @@ export default function SoloFamilyModal({ initialName, initialChurch = null, loc
     let cancelled = false;
     fetchApi<Cell[]>(`/api/cells/filter?pageNumber=1&pageQuantity=50&churchId=${church.id}`)
       .then((result) => {
-        const cells = Array.isArray(result) ? result : [];
+        const cells = result;
         const preferred = cells.find((c) => String(c.type ?? '').trim().toLowerCase() === 'matriz') ?? cells[0];
         if (!cancelled && preferred) setCell({ id: preferred.id, name: `${preferred.id} - ${preferred.name}` });
       })
@@ -118,12 +119,8 @@ export default function SoloFamilyModal({ initialName, initialChurch = null, loc
                 setChurch(found ?? { id: Number(id), name: String(id) });
               }}
               fetchItems={async (page, query) => {
-                const params = new URLSearchParams();
-                params.append('pageNumber', String(page));
-                params.append('pageQuantity', '10');
-                if (query.trim()) params.append('querySearch', query.trim());
-                const result = await fetchApi<Church[]>(`/api/churches?${params}`);
-                const options = (Array.isArray(result) ? result : []).map((c) => ({ id: c.id, name: `${c.id} - ${c.name}` }));
+                const result = await searchPage<Church>(fetchApi, '/api/churches', page, query);
+                const options = result.map((c) => ({ id: c.id, name: `${c.id} - ${c.name}` }));
                 options.forEach((o) => churchOptions.set(o.id, o));
                 return options;
               }}
@@ -141,13 +138,8 @@ export default function SoloFamilyModal({ initialName, initialChurch = null, loc
                 setCell(found ?? { id: Number(id), name: String(id) });
               }}
               fetchItems={async (page, query) => {
-                const params = new URLSearchParams();
-                params.append('pageNumber', String(page));
-                params.append('pageQuantity', '10');
-                if (query.trim()) params.append('querySearch', query.trim());
-                if (church) params.append('churchId', String(church.id));
-                const result = await fetchApi<Cell[]>(`/api/cells/filter?${params}`);
-                const options = (Array.isArray(result) ? result : []).map((c) => ({ id: c.id, name: `${c.id} - ${c.name}` }));
+                const result = await searchPage<Cell>(fetchApi, '/api/cells/filter', page, query, { churchId: church?.id });
+                const options = result.map((c) => ({ id: c.id, name: `${c.id} - ${c.name}` }));
                 options.forEach((o) => cellOptions.set(o.id, o));
                 return options;
               }}
@@ -173,7 +165,7 @@ export default function SoloFamilyModal({ initialName, initialChurch = null, loc
             Cancelar
           </button>
           <button
-            onClick={handleConfirm}
+            data-enter-submit onClick={handleConfirm}
             disabled={saving}
             className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors text-sm font-medium disabled:opacity-50"
           >

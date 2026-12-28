@@ -9,6 +9,8 @@ import { settledValue } from '@/lib/utils';
 import { toast } from 'sonner';
 
 import { fetchAllPages } from '../lib/fetch-all-pages';
+import { useTableSearch } from '../hooks/useTableSearch';
+import { searchPage, mergeById } from '../lib/search';
 interface FederacaoForm {
   name: string;
   type: number;
@@ -25,6 +27,8 @@ export default function Federacoes() {
   const [form, setForm] = useState<FederacaoForm>({ name: '', type: 0, ministerId: '' });
   const [saving, setSaving] = useState(false);
   const [ministers, setMinisters] = useState<Minister[]>([]);
+
+  const { matches, setTerm } = useTableSearch<Federation>(fetchApi, '/api/federations', data);
 
   const load = async () => {
     setIsLoading(true);
@@ -115,7 +119,8 @@ export default function Federacoes() {
     <ICRLayout title="Áreas">
       <CRUDTable
         title="Áreas"
-        data={data}
+        data={matches ?? data}
+        onSearch={setTerm}
         columns={columns}
         isLoading={isLoading}
         error={error}
@@ -186,17 +191,9 @@ export default function Federacoes() {
                                }
                                placeholder="Selecione um ministro"
                                fetchItems={async (page, query) => {
-                                   const params = new URLSearchParams();
-                                   params.append('pageNumber', String(page));
-                                   params.append('pageQuantity', '10');
-                                   if (query.trim()) params.append('querySearch', query.trim());
-                                   const result = await fetchApi<Minister[]>(`/api/ministers?${params}`);
-                                   const ministerResults = Array.isArray(result) ? result : [];
-                                   setMinisters((previousMinisters) => {
-                                       const ministersById = new Map(previousMinisters.map((minister) => [minister.id, minister]));
-                                       ministerResults.forEach((minister) => ministersById.set(minister.id, minister));
-                                       return Array.from(ministersById.values());
-                                   });
+                                   const result = await searchPage<Minister>(fetchApi, '/api/ministers', page, query);
+                                   const ministerResults = result;
+                                   setMinisters((previousMinisters) => mergeById(previousMinisters, ministerResults));
                                    return ministerResults.map((minister) => ({ id: minister.id, name: minister.memberName || minister.id.toString() }));
                                }}
                            />
@@ -210,7 +207,7 @@ export default function Federacoes() {
                 Cancelar
               </button>
               <button
-                onClick={handleSave}
+                data-enter-submit onClick={handleSave}
                 disabled={saving}
                 className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors text-sm font-medium disabled:opacity-50"
               >

@@ -1,3 +1,5 @@
+import { buildPaginatedListEndpoint } from "./paginated-list-query";
+
 export interface MemberListQuery {
   pageNumber: number;
   pageQuantity: number;
@@ -7,37 +9,13 @@ export interface MemberListQuery {
   cellId?: number;
 }
 
-const appendId = (params: URLSearchParams, name: string, value?: number) => {
-  if (typeof value === "number") {
-    params.set(name, String(value));
-  }
-};
-
-export const buildMemberListEndpoint = ({
-  pageNumber,
-  pageQuantity,
-  querySearch,
-  federationId,
-  churchId,
-  cellId,
-}: MemberListQuery): string => {
-  const hasFilter = [federationId, churchId, cellId].some(
-    value => typeof value === "number"
-  );
-  const params = new URLSearchParams({
-    pageNumber: String(pageNumber),
-    pageQuantity: String(pageQuantity),
+export const buildMemberListEndpoint = ({ pageNumber, pageQuantity, querySearch, ...filters }: MemberListQuery): string => {
+  const hasFilter = Object.values(filters).some(value => typeof value === "number");
+  const { federationId, churchId, cellId } = filters;
+  return buildPaginatedListEndpoint(hasFilter ? "/api/members/filter" : "/api/members", {
+    pageNumber,
+    pageQuantity,
+    querySearch,
+    filters: { federationId, churchId, cellId },
   });
-  const normalizedSearch = querySearch?.trim();
-
-  if (normalizedSearch) {
-    params.set("querySearch", normalizedSearch);
-  }
-
-  appendId(params, "federationId", federationId);
-  appendId(params, "churchId", churchId);
-  appendId(params, "cellId", cellId);
-
-  const path = hasFilter ? "/api/members/filter" : "/api/members";
-  return `${path}?${params.toString()}`;
 };

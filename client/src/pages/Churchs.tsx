@@ -15,6 +15,7 @@ import { DEFAULT_COUNTRY_CODE, normalizePostalCode } from '../lib/country';
 import { toast } from 'sonner';
 
 import { fetchAllPages } from '../lib/fetch-all-pages';
+import { searchPage } from '../lib/search';
 interface IgrejaForm {
   name: string;
   federationId: number | '';
@@ -84,7 +85,7 @@ export default function Igrejas() {
 
       const churchesData = usesSingleChurchEndpoint
         ? result && !Array.isArray(result) ? [result as Church] : []
-        : Array.isArray(result) ? result : [];
+        : result;
 
       if (!usesSingleChurchEndpoint && page > 1 && churchesData.length === 0) {
         setPage((currentPage) => Math.max(1, currentPage - 1));
@@ -301,8 +302,8 @@ const handleSave = async () => {
         maxSelections={1}
         placeholder="Todas as áreas"
         fetchItems={async (page, query) => {
-          const result = await fetchApi<Federation[]>(`/api/federations?pageNumber=${page}&pageQuantity=10&search=${encodeURIComponent(query.trim())}`);
-          return Array.isArray(result) ? result.map(f => ({ id: f.id, name: `${f.id} - ${f.name}` })) : [];
+          const result = await searchPage<Federation>(fetchApi, '/api/federations', page, query);
+          return result.map(f => ({ id: f.id, name: `${f.id} - ${f.name}` }));
         }}
       />
     </div>
@@ -365,12 +366,8 @@ const handleSave = async () => {
                     setF('federationId', typeof id === 'number' ? id : '');
                   }}
                   fetchItems={async (page, query) => {
-                    const params = new URLSearchParams();
-                    params.append('pageNumber', String(page));
-                    params.append('pageQuantity', '10');
-                    if (query) params.append('query', query);
-                    const result = await fetchApi<Federation[]>(`/api/federations?${params}`);
-                    return Array.isArray(result) ? result.map(f => ({ id: f.id, name: f.name })) : [];
+                    const result = await searchPage<Federation>(fetchApi, '/api/federations', page, query);
+                    return result.map(f => ({ id: f.id, name: f.name }));
                   }}
                   placeholder="Selecione uma área"
                   required
@@ -383,12 +380,8 @@ const handleSave = async () => {
                   selectedItem={form.ministerId ? { id: form.ministerId, name: ministers.find(m => m.id === form.ministerId)?.memberName || (editItem?.ministerId === form.ministerId ? editItem.ministerName : '') || String(form.ministerId) } : null}
                   onSelect={(id) => setF('ministerId', typeof id === 'number' ? id : '')}
                   fetchItems={async (page, query) => {
-                    const params = new URLSearchParams();
-                    params.append('pageNumber', String(page));
-                    params.append('pageQuantity', '10');
-                    if (query) params.append('querySearch', query);
-                    const result = await fetchApi<Minister[]>(`/api/ministers?${params}`);
-                    return Array.isArray(result) ? result.map(m => ({ id: m.id, name: m.memberName || m.id.toString() })) : [];
+                    const result = await searchPage<Minister>(fetchApi, '/api/ministers', page, query);
+                    return result.map(m => ({ id: m.id, name: m.memberName || m.id.toString() }));
                   }}
                   placeholder="Selecione um ministro"
                 />
@@ -420,7 +413,7 @@ const handleSave = async () => {
                 className="px-4 py-2 rounded-lg border border-input text-muted-foreground hover:text-foreground hover:border-ring transition-colors text-sm">
                 Cancelar
               </button>
-              <button onClick={handleSave} disabled={saving}
+              <button data-enter-submit onClick={handleSave} disabled={saving}
                 className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors text-sm font-medium disabled:opacity-50">
                 {saving ? 'Salvando...' : 'Salvar'}
               </button>

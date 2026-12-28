@@ -18,6 +18,8 @@ import { useSharedMinisterData } from '../hooks/useSharedMinisterData';
 import { formatDateOnly } from '../lib/date-utils';
 
 import { fetchAllPages } from '../lib/fetch-all-pages';
+import { useTableSearch } from '../hooks/useTableSearch';
+import { searchPage } from '../lib/search';
 interface MinistroForm {
   memberId: number | '';
   cpf: string;
@@ -81,12 +83,21 @@ export default function Ministros() {
   const selectedMember = members.find((member) => member.id === form.memberId);
   const isSelectedMemberPresbitero = getMemberRoleValue(selectedMember?.role) === PRESBITERO_ROLE;
 
-  const filteredData = useMemo(() => data.filter((minister) => {
+  const { matches, setTerm } = useTableSearch<Minister>(
+    fetchApi,
+    typeof selectedChurchId === 'number' ? `/api/ministers/church/${selectedChurchId}` : '/api/ministers',
+    data,
+  );
+
+  const byInsurance = (ministers: Minister[]) => ministers.filter((minister) => {
     const isInsured = minister.insurance ?? minister.insured ?? minister.isInsured ?? minister.segurado ?? false;
     if (insuranceFilter === 'insured') return isInsured;
     if (insuranceFilter === 'uninsured') return !isInsured;
     return true;
-  }), [data, insuranceFilter]);
+  });
+  // O resumo de cobertura olha a lista inteira; a busca só muda o que a tabela mostra
+  const filteredData = useMemo(() => byInsurance(data), [data, insuranceFilter]);
+  const tableData = useMemo(() => byInsurance(matches ?? data), [matches, data, insuranceFilter]);
   const coverageSummary = useMemo(() => summarizeMinisterCoverage(filteredData), [filteredData]);
 
   const load = async (churchId = selectedChurchId) => {
@@ -348,15 +359,8 @@ export default function Ministros() {
           maxSelections={1}
           placeholder="Todas as igrejas"
           fetchItems={async (page, query) => {
-            const params = new URLSearchParams({
-              pageNumber: String(page),
-              pageQuantity: '10',
-            });
-            if (query.trim()) params.append('querySearch', query.trim());
-            const result = await fetchApi<Church[]>(`/api/churches?${params.toString()}`);
-            return Array.isArray(result)
-              ? result.map((church) => ({ id: church.id, name: `${church.id} - ${church.name}` }))
-              : [];
+            const result = await searchPage<Church>(fetchApi, '/api/churches', page, query);
+            return result.map((church) => ({ id: church.id, name: `${church.id} - ${church.name}` }));
           }}
         />
         <SmartSelect
@@ -447,7 +451,8 @@ export default function Ministros() {
     <ICRLayout title="Pastores e Presbíteros">
       <CRUDTable
         title="Pastores e Presbíteros"
-        data={filteredData}
+        data={tableData}
+        onSearch={setTerm}
         columns={columns}
         isLoading={isLoading}
         error={error}
@@ -483,12 +488,8 @@ export default function Ministros() {
                   selectedItem={members.find(m => m.id === form.memberId) ? { id: members.find(m => m.id === form.memberId)!.id, name: members.find(m => m.id === form.memberId)!.name } : null}
                   onSelect={(id) => setF('memberId', typeof id === 'number' ? id : '')}
                   fetchItems={async (page, query) => {
-                    const params = new URLSearchParams();
-                    params.append('pageNumber', String(page));
-                    params.append('pageQuantity', '10');
-                    if (query) params.append('query', query);
-                    const result = await fetchApi<Member[]>(`/api/members?${params}`);
-                    return Array.isArray(result) ? result.map(m => ({ id: m.id, name: m.name })) : [];
+                    const result = await searchPage<Member>(fetchApi, '/api/members', page, query);
+                    return result.map(m => ({ id: m.id, name: m.name }));
                   }}
                   placeholder="Selecione um membro"
                   required
@@ -611,7 +612,7 @@ export default function Ministros() {
                 className="px-4 py-2 rounded-lg border border-input text-muted-foreground hover:text-foreground hover:border-ring transition-colors text-sm">
                 Cancelar
               </button>
-              <button onClick={handleSave} disabled={saving}
+              <button data-enter-submit onClick={handleSave} disabled={saving}
                 className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors text-sm font-medium disabled:opacity-50">
                 {saving ? 'Salvando...' : 'Salvar'}
               </button>

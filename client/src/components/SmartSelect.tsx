@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { nextField } from '@/lib/enter-nav';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Command, CommandInput, CommandList, CommandEmpty, CommandItem } from '@/components/ui/command';
 
@@ -48,6 +49,8 @@ export default function SmartSelect({
   const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const pickedRef = useRef(false);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const commandListRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef(page);
@@ -62,13 +65,16 @@ export default function SmartSelect({
     queryRef.current = query;
   }, [query]);
 
+  const requestRef = useRef(0);
   // Fetch items from API
   const loadItems = async (pageNum: number, searchQuery: string, append: boolean = false) => {
+    const request = ++requestRef.current;
     try {
       setLoading(true);
       setError(null);
 
       const newItems = await fetchItems(pageNum, searchQuery);
+      if (request !== requestRef.current) return;
 
       // Detect if we've reached the end of pagination
       const hasMoreResults = newItems.length >= pageSize;
@@ -82,10 +88,11 @@ export default function SmartSelect({
         setItems(newItems);
       }
     } catch (err) {
+      if (request !== requestRef.current) return;
       setError(err instanceof Error ? err.message : 'Erro ao carregar itens');
       console.error('[SmartSelect] Error loading items:', err);
     } finally {
-      setLoading(false);
+      if (request === requestRef.current) setLoading(false);
     }
   };
 
@@ -136,6 +143,7 @@ export default function SmartSelect({
 
   // Handle item selection
   const handleSelect = (item: SmartSelectOption) => {
+    pickedRef.current = true;
     onSelect(item.id);
     setOpen(false);
     setQuery('');
@@ -163,6 +171,7 @@ export default function SmartSelect({
       <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
           <button
+            ref={triggerRef}
             type="button"
             disabled={disabled}
             className={`w-full text-left bg-background border border-input rounded-lg px-4 py-2.5 text-foreground text-sm focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 ${
@@ -184,7 +193,16 @@ export default function SmartSelect({
             </span>
           </button>
         </PopoverTrigger>
-        <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0 flex flex-col">
+        <PopoverContent
+          className="w-[var(--radix-popover-trigger-width)] p-0 flex flex-col"
+          onCloseAutoFocus={(e) => {
+            // Depois de escolher, segue para o próximo campo em vez de voltar ao seletor
+            if (!pickedRef.current || !triggerRef.current) return;
+            pickedRef.current = false;
+            const next = nextField(triggerRef.current);
+            if (next) { e.preventDefault(); next.focus(); }
+          }}
+        >
           <Command className="flex-1" shouldFilter={false}>
             {searchable && (
               <CommandInput

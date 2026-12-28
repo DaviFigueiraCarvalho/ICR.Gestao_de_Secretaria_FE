@@ -23,6 +23,8 @@ import { settledValue } from '@/lib/utils';
 import PermissionDeniedError from '../components/PermissionDeniedError';
 
 import { fetchAllPages } from '../lib/fetch-all-pages';
+import { searchPage } from '../lib/search';
+import { matchesSearch, normalizeText } from '../lib/search';
 interface RepassRow {
   churchId: number;
   churchName: string;
@@ -98,11 +100,7 @@ const MONTH_LOOKUP: Record<string, number> = {
 };
 
 const getReferenceSortKey = (reference: Reference) => {
-  const normalizedName = (reference.name || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toUpperCase()
-    .trim();
+  const normalizedName = normalizeText(reference.name).toUpperCase();
 
   const match = normalizedName.match(/^([A-Z]{3})[-\s]?([0-9]{2,4})$/);
   if (match) {
@@ -137,11 +135,7 @@ const parseReferenceCompetenceDate = (reference?: Reference | null): Date | null
     return new Date(competenceDate.getFullYear(), competenceDate.getMonth(), 1);
   }
 
-  const normalizedName = (reference.name || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toUpperCase()
-    .trim();
+  const normalizedName = normalizeText(reference.name).toUpperCase();
   const match = normalizedName.match(/^([A-Z]{3})[-\s]?([0-9]{2,4})$/);
   if (!match) return null;
 
@@ -267,15 +261,8 @@ export default function Repasses() {
   }, [selectedRef]);
 
   const fetchChurchItems = async (page: number, query: string): Promise<SmartSelectOption[]> => {
-    const params = new URLSearchParams();
-    params.append('pageNumber', String(page));
-    params.append('pageQuantity', '10');
-    if (query.trim()) {
-      params.append('querySearch', query.trim());
-    }
-
-    const results = await fetchApi<Church[]>(`/api/churches?${params.toString()}`);
-    return (Array.isArray(results) ? results : []).map((church) => ({
+    const results = await searchPage<Church>(fetchApi, '/api/churches', page, query);
+    return results.map((church) => ({
       id: church.id,
       name: church.name,
     }));
@@ -283,7 +270,7 @@ export default function Repasses() {
 
   const fetchReferenceItems = async (page: number): Promise<SmartSelectOption[]> => {
     const results = await fetchApi<Reference[]>(`/api/repasses/references?pageNumber=${page}&pageQuantity=10`);
-    return (Array.isArray(results) ? results : []).map((reference) => ({ id: reference.id, name: reference.name }));
+    return results.map((reference) => ({ id: reference.id, name: reference.name }));
   };
 
   // Igrejas desativadas (ausentes de /api/churches) só aparecem se já repassaram na referência
@@ -304,10 +291,12 @@ export default function Repasses() {
       return 2; // Nao pagos
     };
 
+    // invertido para o primeiro repasse de cada igreja prevalecer, como no find
+    const repassByChurch = new Map([...repasses].reverse().map(r => [r.churchId, r]));
     return allChurches
-      .filter(c => !search || c.name.toLowerCase().includes(search.toLowerCase()) || (c.federationName || '').toLowerCase().includes(search.toLowerCase()))
+      .filter(c => matchesSearch(search, c.name, c.federationName))
       .map(church => {
-        const repass = repasses.find(r => r.churchId === church.id);
+        const repass = repassByChurch.get(church.id);
         return {
           churchId: church.id,
           churchName: church.name,
@@ -892,7 +881,7 @@ export default function Repasses() {
                 className="px-4 py-2 rounded-lg border border-input text-muted-foreground hover:text-foreground hover:border-ring transition-colors text-sm">
                 Cancelar
               </button>
-              <button onClick={handleSave} disabled={saving}
+              <button data-enter-submit onClick={handleSave} disabled={saving}
                 className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors text-sm font-medium disabled:opacity-50">
                 {saving ? 'Salvando...' : 'Salvar'}
               </button>
@@ -952,7 +941,7 @@ export default function Repasses() {
             >
               Cancelar
             </Button>
-            <Button onClick={handleCreateReference} disabled={savingReference} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+            <Button data-enter-submit onClick={handleCreateReference} disabled={savingReference} className="bg-primary hover:bg-primary/90 text-primary-foreground">
               {savingReference ? 'Criando...' : 'Criar referência'}
             </Button>
           </DialogFooter>

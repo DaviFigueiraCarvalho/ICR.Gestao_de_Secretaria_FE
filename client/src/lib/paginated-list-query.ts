@@ -5,6 +5,10 @@ export interface PaginatedListQuery {
   filters?: Record<string, number | undefined>;
 }
 
+// FederationController lê "search"; os demais, "querySearch"
+export const searchParamFor = (path: string) =>
+  path.startsWith("/api/federations") ? "search" : "querySearch";
+
 export const buildPaginatedListEndpoint = (
   path: string,
   { pageNumber, pageQuantity, querySearch, filters = {} }: PaginatedListQuery
@@ -16,7 +20,7 @@ export const buildPaginatedListEndpoint = (
   const normalizedSearch = querySearch?.trim();
 
   if (normalizedSearch) {
-    params.set("querySearch", normalizedSearch);
+    params.set(searchParamFor(path), normalizedSearch);
   }
 
   Object.entries(filters).forEach(([name, value]) => {

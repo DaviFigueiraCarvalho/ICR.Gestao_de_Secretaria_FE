@@ -147,7 +147,7 @@ export default function RepassPaymentDialog({ open, onOpenChange, churchId, chur
                 {liquido > 0 ? <>Repasse: <strong className="text-foreground">{brl(liquido)}</strong></> : null}
               </span>
               <Button variant="outline" onClick={() => onOpenChange(false)} className="border-border bg-transparent text-foreground">Cancelar</Button>
-              <Button onClick={submit} disabled={busy} className="bg-[#009ee3] hover:bg-[#0088c7] text-white">
+              <Button data-enter-submit onClick={submit} disabled={busy} className="bg-[#009ee3] hover:bg-[#0088c7] text-white">
                 {busy ? 'Gerando…' : 'Gerar link de pagamento'}
               </Button>
             </>

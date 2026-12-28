@@ -12,6 +12,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [forgot, setForgot] = useState(false);
   const { login, isAuthenticated, isLoading: authLoading } = useICRAuth();
   const [, navigate] = useLocation();
 
@@ -40,6 +41,16 @@ export default function Login() {
     }
   };
 
+  const handleForgot = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!username.trim()) {
+      toast.error('Informe seu usuário');
+      return;
+    }
+    const message = encodeURIComponent(`Olá! Esqueci minha senha do Sistema de Gestão da ICR. Meu usuário é: ${username.trim()}`);
+    window.open(`https://wa.me/5521964297572?text=${message}`, '_blank', 'noopener,noreferrer');
+  };
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">
@@ -57,6 +68,40 @@ export default function Login() {
             Sistema de Gestão de Secretaria
           </h2>
 
+          {forgot ? (
+            <form onSubmit={handleForgot} className="space-y-4">
+              <p className="text-muted-foreground text-sm text-center">
+                Informe seu usuário e envie a mensagem pelo WhatsApp para redefinir a senha.
+              </p>
+              <div>
+                <label htmlFor="forgot-user" className="text-foreground/80 text-sm block mb-1">
+                  Usuário
+                </label>
+                <input
+                  id="forgot-user"
+                  type="text"
+                  autoFocus
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Digite seu usuário"
+                  className="w-full bg-background border border-input rounded-lg px-4 py-3 text-foreground focus-visible:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 transition-colors"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-lg transition-colors"
+              >
+                Enviar pelo WhatsApp
+              </button>
+              <button
+                type="button"
+                onClick={() => setForgot(false)}
+                className="block mx-auto text-sm text-muted-foreground hover:text-foreground hover:underline"
+              >
+                Voltar ao login
+              </button>
+            </form>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="text-foreground/80 text-sm block mb-1">
@@ -111,7 +156,16 @@ export default function Login() {
                 'Entrar'
               )}
             </button>
+            <button
+              type="button"
+              onClick={() => setForgot(true)}
+              disabled={isLoading}
+              className="block mx-auto text-sm text-muted-foreground hover:text-foreground hover:underline"
+            >
+              Esqueci minha senha
+            </button>
           </form>
+          )}
         </div>
 
         <p className="text-muted-foreground text-xs text-center mt-6">

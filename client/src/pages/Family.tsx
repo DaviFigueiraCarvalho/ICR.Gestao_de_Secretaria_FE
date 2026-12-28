@@ -26,6 +26,8 @@ import {
 import { toast } from 'sonner';
 
 import { fetchAllPages } from '../lib/fetch-all-pages';
+import { searchPage, mergeById } from '../lib/search';
+import { searchLocalPage } from '../lib/search';
 interface FamiliaForm {
   name: string;
   churchId: number | '';
@@ -368,7 +370,7 @@ export default function Familias() {
       const result = await fetchApi<Family[]>(familiesEndpoint);
       if (requestId !== latestFamiliesRequestRef.current) return;
 
-      const familiesData = Array.isArray(result) ? result : [];
+      const familiesData = result;
 
       if (page > 1 && familiesData.length === 0) {
         setHasNextPage(false);
@@ -774,8 +776,8 @@ export default function Familias() {
           maxSelections={1}
           placeholder="Todas as igrejas"
           fetchItems={async (page, query) => {
-            const result = await fetchApi<Church[]>(`/api/churches?pageNumber=${page}&pageQuantity=10&querySearch=${encodeURIComponent(query.trim())}`);
-            return Array.isArray(result) ? result.map(c => ({ id: c.id, name: `${c.id} - ${c.name}` })) : [];
+            const result = await searchPage<Church>(fetchApi, '/api/churches', page, query);
+            return result.map(c => ({ id: c.id, name: `${c.id} - ${c.name}` }));
           }}
         />
       )}
@@ -786,16 +788,9 @@ export default function Familias() {
         maxSelections={1}
         placeholder="Todas as células"
         fetchItems={async (page, query) => {
-          const params = new URLSearchParams({
-            pageNumber: String(page),
-            pageQuantity: '10',
-          });
-          if (query.trim()) params.append('querySearch', query.trim());
-          if (typeof selectedChurchId === 'number') params.append('churchId', String(selectedChurchId));
-
           const endpoint = typeof selectedChurchId === 'number' ? '/api/cells/filter' : '/api/cells';
-          const result = await fetchApi<Cell[]>(`${endpoint}?${params.toString()}`);
-          return Array.isArray(result) ? result.map(c => ({ id: c.id, name: `${c.id} - ${c.name}` })) : [];
+          const result = await searchPage<Cell>(fetchApi, endpoint, page, query, { churchId: selectedChurchId || undefined });
+          return result.map(c => ({ id: c.id, name: `${c.id} - ${c.name}` }));
         }}
       />
     </div>
@@ -862,17 +857,9 @@ export default function Familias() {
                     handleChurchChange(churchId);
                   }}
                   fetchItems={async (page, query) => {
-                    const params = new URLSearchParams();
-                    params.append('pageNumber', String(page));
-                    params.append('pageQuantity', '10');
-                    if (query.trim()) params.append('querySearch', query.trim());
-                    const result = await fetchApi<Church[]>(`/api/churches?${params}`);
-                    const churchResults = Array.isArray(result) ? result : [];
-                    setChurches((previousChurches) => {
-                      const churchesById = new Map(previousChurches.map((church) => [church.id, church]));
-                      churchResults.forEach((church) => churchesById.set(church.id, church));
-                      return Array.from(churchesById.values());
-                    });
+                    const result = await searchPage<Church>(fetchApi, '/api/churches', page, query);
+                    const churchResults = result;
+                    setChurches((previousChurches) => mergeById(previousChurches, churchResults));
                     return churchResults.map((church) => ({ id: church.id, name: `${church.id} - ${church.name}` }));
                   }}
                   placeholder="Selecione uma igreja"
@@ -885,18 +872,9 @@ export default function Familias() {
                   selectedItem={availableCells.find(c => c.id === form.cellId) ? { id: availableCells.find(c => c.id === form.cellId)!.id, name: availableCells.find(c => c.id === form.cellId)!.name } : null}
                   onSelect={id => setF('cellId', id)}
                   fetchItems={async (page, query) => {
-                    const params = new URLSearchParams();
-                    params.append('pageNumber', String(page));
-                    params.append('pageQuantity', '10');
-                    if (query.trim()) params.append('querySearch', query.trim());
-                    if (form.churchId) params.append('churchId', String(form.churchId));
-                    const result = await fetchApi<Cell[]>(`/api/cells/filter?${params}`);
-                    const cellResults = Array.isArray(result) ? result : [];
-                    setCells((previousCells) => {
-                      const cellsById = new Map(previousCells.map((cell) => [cell.id, cell]));
-                      cellResults.forEach((cell) => cellsById.set(cell.id, cell));
-                      return Array.from(cellsById.values());
-                    });
+                    const result = await searchPage<Cell>(fetchApi, '/api/cells/filter', page, query, { churchId: form.churchId || undefined });
+                    const cellResults = result;
+                    setCells((previousCells) => mergeById(previousCells, cellResults));
                     return cellResults.map((cell) => ({ id: cell.id, name: `${cell.id} - ${cell.name}` }));
                   }}
                   placeholder={form.churchId ? 'Selecione uma célula' : 'Escolha uma igreja primeiro'}
@@ -950,14 +928,7 @@ export default function Familias() {
                               selectedId={manDraft.phoneCountryCode}
                               selectedItem={countrySelectItems.find(c => c.id === manDraft.phoneCountryCode) || null}
                               onSelect={(id) => setManDraft((prev) => ({ ...prev, phoneCountryCode: typeof id === 'string' ? id : DEFAULT_COUNTRY_CODE }))}
-                              fetchItems={async (page, query) => {
-                                const filtered = countrySelectItems.filter(c => 
-                                  c.name.toLowerCase().includes(query.toLowerCase())
-                                );
-                                const start = (page - 1) * 10;
-                                const end = start + 10;
-                                return filtered.slice(start, end);
-                              }}
+                              fetchItems={async (page, query) => searchLocalPage(countrySelectItems, page, query)}
                               placeholder="Selecione um país"
                               disabled={!createManMember}
                             />
@@ -1193,14 +1164,7 @@ export default function Familias() {
                               selectedId={womanDraft.phoneCountryCode}
                               selectedItem={countrySelectItems.find(c => c.id === womanDraft.phoneCountryCode) || null}
                               onSelect={(id) => setWomanDraft((prev) => ({ ...prev, phoneCountryCode: typeof id === 'string' ? id : DEFAULT_COUNTRY_CODE }))}
-                              fetchItems={async (page, query) => {
-                                const filtered = countrySelectItems.filter(c => 
-                                  c.name.toLowerCase().includes(query.toLowerCase())
-                                );
-                                const start = (page - 1) * 10;
-                                const end = start + 10;
-                                return filtered.slice(start, end);
-                              }}
+                              fetchItems={async (page, query) => searchLocalPage(countrySelectItems, page, query)}
                               placeholder="Selecione um país"
                               disabled={!createWomanMember}
                             />
@@ -1412,17 +1376,9 @@ export default function Familias() {
                     selectedItem={members.find(m => m.id === form.manId) ? { id: members.find(m => m.id === form.manId)!.id, name: members.find(m => m.id === form.manId)!.name } : null}
                     onSelect={id => setF('manId', id)}
                     fetchItems={async (page, query) => {
-                      const params = new URLSearchParams();
-                      params.append('pageNumber', String(page));
-                      params.append('pageQuantity', '10');
-                      if (query.trim()) params.append('querySearch', query.trim());
-                      const result = await fetchApi<Member[]>(`/api/members?${params}`);
-                      const memberResults = Array.isArray(result) ? result : [];
-                      setMembers((previousMembers) => {
-                        const membersById = new Map(previousMembers.map((member) => [member.id, member]));
-                        memberResults.forEach((member) => membersById.set(member.id, member));
-                        return Array.from(membersById.values());
-                      });
+                      const result = await searchPage<Member>(fetchApi, '/api/members', page, query);
+                      const memberResults = result;
+                      setMembers((previousMembers) => mergeById(previousMembers, memberResults));
                       return memberResults.map((member) => ({ id: member.id, name: member.name }));
                     }}
                     placeholder="Selecione um membro"
@@ -1434,17 +1390,9 @@ export default function Familias() {
                     selectedItem={members.find(m => m.id === form.womanId) ? { id: members.find(m => m.id === form.womanId)!.id, name: members.find(m => m.id === form.womanId)!.name } : null}
                     onSelect={id => setF('womanId', id)}
                     fetchItems={async (page, query) => {
-                      const params = new URLSearchParams();
-                      params.append('pageNumber', String(page));
-                      params.append('pageQuantity', '10');
-                      if (query.trim()) params.append('querySearch', query.trim());
-                      const result = await fetchApi<Member[]>(`/api/members?${params}`);
-                      const memberResults = Array.isArray(result) ? result : [];
-                      setMembers((previousMembers) => {
-                        const membersById = new Map(previousMembers.map((member) => [member.id, member]));
-                        memberResults.forEach((member) => membersById.set(member.id, member));
-                        return Array.from(membersById.values());
-                      });
+                      const result = await searchPage<Member>(fetchApi, '/api/members', page, query);
+                      const memberResults = result;
+                      setMembers((previousMembers) => mergeById(previousMembers, memberResults));
                       return memberResults.map((member) => ({ id: member.id, name: member.name }));
                     }}
                     placeholder="Selecione um membro"
@@ -1458,7 +1406,7 @@ export default function Familias() {
                 className="px-4 py-2 rounded-lg border border-input text-muted-foreground hover:text-foreground hover:border-ring transition-colors text-sm">
                 Cancelar
               </button>
-              <button onClick={handleSave} disabled={saving}
+              <button data-enter-submit onClick={handleSave} disabled={saving}
                 className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors text-sm font-medium disabled:opacity-50">
                 {saving ? 'Salvando...' : 'Salvar'}
               </button>

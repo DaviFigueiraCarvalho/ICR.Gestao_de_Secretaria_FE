@@ -13,6 +13,7 @@ import { buildPaginatedListEndpoint } from '../lib/paginated-list-query';
 import { toast } from 'sonner';
 
 import { fetchAllPages } from '../lib/fetch-all-pages';
+import { searchPage, mergeById } from '../lib/search';
 interface Usuario {
   id: number;
   username: string;
@@ -150,7 +151,7 @@ export default function Usuarios() {
       const result = await fetchApi<Usuario[]>(usersEndpoint);
       if (requestId !== latestUsersRequestRef.current) return;
 
-      const users = Array.isArray(result) ? result : [];
+      const users = result;
       if (page > 1 && users.length === 0) {
         setPage((currentPage) => Math.max(1, currentPage - 1));
         return;
@@ -170,20 +171,9 @@ export default function Usuarios() {
   }, [fetchApi, page, pageSize, usersEndpoint]);
 
   const fetchMemberItems = async (page: number, query: string): Promise<SmartSelectOption[]> => {
-    const params = new URLSearchParams();
-    params.append('pageNumber', String(page));
-    params.append('pageQuantity', '10');
-    if (query.trim()) {
-      params.append('querySearch', query.trim());
-    }
-
-    const results = await fetchApi<Member[]>(`/api/members?${params.toString()}`);
-    const memberResults = Array.isArray(results) ? results : [];
-    setMembers((previousMembers) => {
-      const membersById = new Map(previousMembers.map((member) => [member.id, member]));
-      memberResults.forEach((member) => membersById.set(member.id, member));
-      return Array.from(membersById.values());
-    });
+    const results = await searchPage<Member>(fetchApi, '/api/members', page, query);
+    const memberResults = results;
+    setMembers((previousMembers) => mergeById(previousMembers, memberResults));
 
     return memberResults.map((member) => ({
       id: member.id,
@@ -507,8 +497,8 @@ acesse em: https://app.icravivalista.com.br/login`;
           maxSelections={1}
           placeholder="Todas as igrejas"
           fetchItems={async (page, query) => {
-            const result = await fetchApi<Church[]>(`/api/churches?pageNumber=${page}&pageQuantity=10&querySearch=${encodeURIComponent(query.trim())}`);
-            return Array.isArray(result) ? result.map((church) => ({ id: church.id, name: `${church.id} - ${church.name}` })) : [];
+            const result = await searchPage<Church>(fetchApi, '/api/churches', page, query);
+            return result.map((church) => ({ id: church.id, name: `${church.id} - ${church.name}` }));
           }}
         />
       )}
@@ -529,7 +519,7 @@ acesse em: https://app.icravivalista.com.br/login`;
             },
           );
           const result = await fetchApi<Cell[]>(endpoint);
-          return Array.isArray(result) ? result.map((cell) => ({ id: cell.id, name: `${cell.id} - ${cell.name}` })) : [];
+          return result.map((cell) => ({ id: cell.id, name: `${cell.id} - ${cell.name}` }));
         }}
       />
     </div>
@@ -647,7 +637,7 @@ acesse em: https://app.icravivalista.com.br/login`;
                 Cancelar
               </button>
               <button
-                onClick={handleSave}
+                data-enter-submit onClick={handleSave}
                 disabled={saving}
                 className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors text-sm font-medium disabled:opacity-50"
               >
@@ -860,7 +850,7 @@ acesse em: https://app.icravivalista.com.br/login`;
                 Cancelar
               </button>
               <button
-                onClick={handleSaveRole}
+                data-enter-submit onClick={handleSaveRole}
                 disabled={savingRole}
                 className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors text-sm font-medium disabled:opacity-50"
               >

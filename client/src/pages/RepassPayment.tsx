@@ -178,7 +178,7 @@ export default function RepassPayment() {
                   <span className="text-sm text-muted-foreground mr-auto">Total a pagar: <strong className="text-foreground">{brl(total)}</strong> (taxa incluída)</span>
                   <Button variant="outline" onClick={copyLink} className="border-border bg-transparent text-foreground">Copiar link</Button>
                   <Button variant="outline" onClick={back} className="border-border bg-transparent text-foreground">Cancelar</Button>
-                  <Button onClick={pay} disabled={busy || (method === 'card' && !MP_PUBLIC_KEY)} className="bg-[#009ee3] hover:bg-[#0088c7] text-white">
+                  <Button data-enter-submit onClick={pay} disabled={busy || (method === 'card' && !MP_PUBLIC_KEY)} className="bg-[#009ee3] hover:bg-[#0088c7] text-white">
                     {busy ? 'Processando…' : method === 'pix' ? 'Gerar Pix' : `Pagar ${brl(total)}`}
                   </Button>
                 </div>

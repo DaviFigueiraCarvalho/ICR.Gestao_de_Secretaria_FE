@@ -29,6 +29,8 @@ import {
 import { toast } from 'sonner';
 
 import { fetchAllPages } from '../lib/fetch-all-pages';
+import { searchPage } from '../lib/search';
+import { searchLocalPage } from '../lib/search';
 interface MembroForm {
   name: string;
   familyId: number | '';
@@ -265,7 +267,7 @@ export default function Membros() {
 
       if (requestId !== latestMembersRequestRef.current) return;
 
-      const members = Array.isArray(result) ? result : [];
+      const members = result;
       if (page > 1 && members.length === 0) {
         setPage((currentPage) => Math.max(1, currentPage - 1));
         return;
@@ -604,36 +606,12 @@ export default function Membros() {
   }, [restrictions.lockedChurchId, restrictions.lockedFederationId, scopeLevel]);
 
   const fetchFamilies = async (page: number, query: string): Promise<SmartSelectOption[]> => {
-    const params = new URLSearchParams();
-    params.append('pageNumber', String(page));
-    params.append('pageQuantity', String(10));
-
-    const currentScope = familyScopeRef.current;
-    if (currentScope.scopeLevel === 'local' && typeof currentScope.churchId === 'number') {
-      params.append('churchId', String(currentScope.churchId));
-    }
-    if (currentScope.scopeLevel === 'federated' && typeof currentScope.federationId === 'number') {
-      params.append('federationId', String(currentScope.federationId));
-    }
-    
-    if (query.trim()) {
-      params.append('querySearch', query.trim());
-    }
-    
-    const endpoint = `/api/families/filter?${params.toString()}`;
-    
-    try {
-      const result = await fetchApi<Family[]>(endpoint);
-      
-      if (Array.isArray(result)) {
-        return result.map(f => ({ id: f.id, name: f.name }));
-      }
-      
-      return [];
-    } catch (error) {
-      console.error('[fetchFamilies] Error:', error);
-      throw error;
-    }
+    const { scopeLevel, churchId, federationId } = familyScopeRef.current;
+    const families = await searchPage<Family>(fetchApi, '/api/families/filter', page, query, {
+      churchId: scopeLevel === 'local' ? churchId : undefined,
+      federationId: scopeLevel === 'federated' ? federationId : undefined,
+    });
+    return families.map(f => ({ id: f.id, name: f.name }));
   };
 
   useEffect(() => {
@@ -686,7 +664,7 @@ export default function Membros() {
       querySearch: query,
     });
     const result = await fetchApi<Church[]>(endpoint);
-    return Array.isArray(result) ? result.map((church) => ({ id: church.id, name: `${church.id} - ${church.name}` })) : [];
+    return result.map((church) => ({ id: church.id, name: `${church.id} - ${church.name}` }));
   };
 
   const fetchCellFilterItems = async (filterPage: number, query: string) => {
@@ -701,7 +679,7 @@ export default function Membros() {
       },
     });
     const result = await fetchApi<Cell[]>(endpoint);
-    return Array.isArray(result) ? result.map((cell) => ({ id: cell.id, name: `${cell.id} - ${cell.name}` })) : [];
+    return result.map((cell) => ({ id: cell.id, name: `${cell.id} - ${cell.name}` }));
   };
 
   const topFilters = (
@@ -714,8 +692,8 @@ export default function Membros() {
           maxSelections={1}
           placeholder="Todas as federações"
           fetchItems={async (page, query) => {
-            const result = await fetchApi<Federation[]>(`/api/federations?pageNumber=${page}&pageQuantity=10&search=${encodeURIComponent(query.trim())}`);
-            return Array.isArray(result) ? result.map(f => ({ id: f.id, name: `${f.id} - ${f.name}` })) : [];
+            const result = await searchPage<Federation>(fetchApi, '/api/federations', page, query);
+            return result.map(f => ({ id: f.id, name: `${f.id} - ${f.name}` }));
           }}
         />
       )}
@@ -834,14 +812,7 @@ export default function Membros() {
                     selectedId={form.phoneCountryCode}
                     selectedItem={countrySelectItems.find(c => c.id === form.phoneCountryCode) || null}
                     onSelect={(id) => setF('phoneCountryCode', typeof id === 'string' ? id : DEFAULT_COUNTRY_CODE)}
-                    fetchItems={async (page, query) => {
-                      const filtered = countrySelectItems.filter(c => 
-                        c.name.toLowerCase().includes(query.toLowerCase())
-                      );
-                      const start = (page - 1) * 10;
-                      const end = start + 10;
-                      return filtered.slice(start, end);
-                    }}
+                    fetchItems={async (page, query) => searchLocalPage(countrySelectItems, page, query)}
                     placeholder="Selecione um país"
                   />
                   <div>
@@ -969,7 +940,7 @@ export default function Membros() {
                 className="px-4 py-2 rounded-lg border border-input text-muted-foreground hover:text-foreground hover:border-ring transition-colors text-sm">
                 Cancelar
               </button>
-              <button onClick={() => void handleSave()} disabled={saving}
+              <button data-enter-submit onClick={() => void handleSave()} disabled={saving}
                 className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors text-sm font-medium disabled:opacity-50">
                 {saving ? 'Salvando...' : 'Salvar'}
               </button>
