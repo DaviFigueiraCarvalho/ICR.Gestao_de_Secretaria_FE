@@ -557,6 +557,8 @@ export default function Repasses() {
       numberedPendingList,
       '',
       `Dia ${formatDateBR(deadline)} ${deadlineVerb} o prazo final para o envio das informações para a Federação, através do e-mail: financeiro@icravivalista.com.br, referente ao repasse de ${selectedReference.name}.`,
+      '',
+      'O repasse também pode ser feito e pago online: https://repasse.icravivalista.com.br',
     ].join('\n');
   };
 
