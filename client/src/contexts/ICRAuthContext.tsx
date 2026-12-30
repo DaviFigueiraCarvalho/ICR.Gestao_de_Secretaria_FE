@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useState, useEffect, ReactNode } from 'react';
 import { API_BASE } from '../lib/api-config';
+import { mensagemErroHttp } from '../lib/http-error';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -417,12 +418,11 @@ export function ICRAuthProvider({ children }: { children: ReactNode }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password, rememberMe }),
+      }).catch(() => {
+        throw new Error('Sem conexão com o servidor. Verifique sua internet.');
       });
 
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData?.detail || errData?.message || 'Credenciais inválidas');
-      }
+      if (!response.ok) throw new Error(mensagemErroHttp(response.status));
 
       const data = await response.json();
 
